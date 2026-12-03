@@ -17,7 +17,7 @@
 @stop
 
 @section('content')
-<div id="login" class="mochumi-login-screen">
+<div id="login" class="mochumi-login-screen{{ request()->routeIs('main') ? ' d-none' : '' }}">
     <section class="mochumi-login-card" aria-labelledby="login-title">
         <div class="login-brand-band">
             <img src="{{ asset('images/escudo_mochumi_referencia.jpg') }}" alt="Escudo de la Municipalidad Distrital de Mochumí">
@@ -56,7 +56,7 @@
     <div class="login-legal">© {{ date('Y') }} Municipalidad Distrital de Mochumí · Lambayeque, Perú</div>
 </div>
 
-<div id="app" class="d-none">
+<div id="app" class="{{ request()->routeIs('main') ? '' : 'd-none' }}">
     <div class="workspace-bar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
             <span class="workspace-label">ÁREA DE TRABAJO</span>
