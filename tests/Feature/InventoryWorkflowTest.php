@@ -235,7 +235,7 @@ class InventoryWorkflowTest extends TestCase
         $_ENV['MOCHUMI_ADMIN_PASSWORD'] = 'clave-inicial-segura-2026';
         $_SERVER['MOCHUMI_ADMIN_PASSWORD'] = 'clave-inicial-segura-2026';
 
-        $this->seed(\\Database\\Seeders\\AdminUserSeeder::class);
+        $this->seed(\Database\Seeders\AdminUserSeeder::class);
         $admin = User::where('username', 'admin')->firstOrFail();
 
         $this->assertSame('admin@mochumi.gob.pe', $admin->email);
@@ -246,7 +246,7 @@ class InventoryWorkflowTest extends TestCase
         $_ENV['MOCHUMI_ADMIN_PASSWORD'] = 'otra-clave-no-debe-aplicarse';
         $_SERVER['MOCHUMI_ADMIN_PASSWORD'] = 'otra-clave-no-debe-aplicarse';
 
-        $this->seed(\\Database\\Seeders\\AdminUserSeeder::class);
+        $this->seed(\Database\Seeders\AdminUserSeeder::class);
 
         $this->assertSame($originalHash, $admin->fresh()->password_hash);
     }
