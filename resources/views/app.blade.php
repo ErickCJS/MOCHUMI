@@ -64,13 +64,6 @@
         </div>
         <div class="d-flex flex-wrap align-items-center gap-3">
             <span class="small text-body-secondary" id="today"></span>
-            <div class="profile-chip d-flex align-items-center gap-2">
-                <span class="profile-avatar" id="profileAvatar">M</span>
-                <span class="small">
-                    <strong id="profileName">Usuario</strong>
-                    <span class="d-block text-body-secondary" id="profileRole">Personal municipal</span>
-                </span>
-            </div>
             <button id="logout" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
             </button>
