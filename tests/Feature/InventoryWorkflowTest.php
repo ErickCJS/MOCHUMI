@@ -239,7 +239,7 @@ class InventoryWorkflowTest extends TestCase
         $admin = User::where('username', 'admin')->firstOrFail();
 
         $this->assertSame('admin@mochumi.gob.pe', $admin->email);
-        $this->assertTrue($admin->active);
+        $this->assertSame(1, (int) $admin->active);
         $originalHash = $admin->password_hash;
 
         putenv('MOCHUMI_ADMIN_PASSWORD=otra-clave-no-debe-aplicarse');
