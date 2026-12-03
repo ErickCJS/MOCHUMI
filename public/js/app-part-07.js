@@ -9,5 +9,56 @@ function exportUrl(kind){let params=new URLSearchParams();if(page==='report'){le
 window.downloadExcel=()=>location.href=exportUrl('export_excel');window.downloadPDF=()=>location.href=exportUrl('export_pdf');window.printReport=()=>{let url=exportUrl('export_pdf');window.open(url+(url.includes('?')?'&':'?')+'inline=1','_blank','noopener')};
 // Add an approved self-registration route; new accounts wait for administrator activation.
 function addRegistration(){let b=document.createElement('button');b.type='button';b.className='btn soft';b.style.marginTop='12px';b.textContent='Solicitar una cuenta';$('loginForm').appendChild(b);b.onclick=async()=>{let list=(await api('public-offices')).offices;let modal=simpleModal('Solicitar acceso al sistema',`<form id="registerForm" class="modalgrid">${formField('first_name','Nombres','','text',true)}${formField('last_name','Apellidos','','text',true)}${formField('dni','DNI (8 dígitos)','','text',true)}${formField('email','Correo electrónico','','email',true)}${formField('username','Usuario','','text',true)}${formField('password','Contraseña (mínimo 8 caracteres)','','password',true)}<div class="field"><label>Oficina</label><select name="office_id" required><option value="">Seleccionar</option>${list.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div></form>`,`<button class="btn primary" id="sendRequest">Enviar solicitud</button>`);modal.querySelector('#sendRequest').onclick=async()=>{let form=modal.querySelector('#registerForm');if(!form.reportValidity())return;try{await api('register',Object.fromEntries(new FormData(form)));modal.remove();toast('Solicitud enviada; el administrador debe aprobarla')}catch(e){toast(e.message)}}}}
-function init(){addNav();$('today').textContent=new Intl.DateTimeFormat('es-PE',{dateStyle:'long'}).format(new Date());$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');$('sidebarClose').onclick=()=>$('sidebar').classList.remove('open');$('sidebarBackdrop').onclick=()=>$('sidebar').classList.remove('open');$('close').onclick=$('cancel').onclick=()=>$('modal').classList.remove('show');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';try{let d=Object.fromEntries(new FormData(e.currentTarget)),r=await api('login',d);csrf=r.csrf;await start(r.user)}catch(x){$('loginError').textContent=x.message}};$('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(x){toast(x.message)}};api('me').then(async r=>{csrf=r.csrf||'';if(r.user)await start(r.user);else addRegistration()}).catch(e=>toast(e.message))}
+function init(){
+ const today=$('today');
+ if(today)today.textContent=new Intl.DateTimeFormat('es-PE',{dateStyle:'long'}).format(new Date());
+
+ const nav=document.querySelector('.app-sidebar .nav-sidebar');
+ if(nav){
+  nav.addEventListener('click',event=>{
+   const link=event.target.closest('[data-page]');
+   if(!link||!nav.contains(link))return;
+   event.preventDefault();
+   setPage(link.dataset.page);
+  });
+ }
+
+ const assetModal=$('modal');
+ const closeAsset=()=>assetModal?.classList.remove('show');
+ const closeButton=$('close'),cancelButton=$('cancel');
+ if(closeButton)closeButton.addEventListener('click',closeAsset);
+ if(cancelButton)cancelButton.addEventListener('click',closeAsset);
+ if(assetModal)assetModal.addEventListener('click',event=>{if(event.target===assetModal)closeAsset()});
+
+ const moveModal=$('moveModal');
+ if(moveModal)moveModal.addEventListener('click',event=>{if(event.target===moveModal)closeMove()});
+
+ const loginForm=$('loginForm');
+ if(loginForm)loginForm.onsubmit=async event=>{
+  event.preventDefault();
+  const error=$('loginError');
+  if(error)error.textContent='';
+  try{
+   const data=Object.fromEntries(new FormData(event.currentTarget));
+   const result=await api('login',data);
+   csrf=result.csrf||'';
+   await start(result.user);
+  }catch(exception){
+   if(error)error.textContent=exception.message||'No se pudo iniciar sesión.';
+  }
+ };
+
+ const logout=$('logout');
+ if(logout)logout.onclick=async()=>{
+  try{await api('logout',{});window.location.reload()}
+  catch(exception){toast(exception.message||'No se pudo cerrar la sesión.')}
+ };
+
+ api('me').then(async result=>{
+  csrf=result.csrf||'';
+  if(result.user)await start(result.user);
+  else if(loginForm)addRegistration();
+ }).catch(exception=>toast('No se pudo comprobar la sesión: '+(exception.message||'Error de conexión')));
+}
+
 init();
