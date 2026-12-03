@@ -47,6 +47,11 @@ function init(){
  const moveModal=$('moveModal');
  if(moveModal)moveModal.addEventListener('click',event=>{if(event.target===moveModal)closeMove()});
 
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  document.querySelectorAll('.backdrop.show').forEach(element=>element.classList.remove('show'));
+ });
+
  const loginForm=$('loginForm');
  if(loginForm)loginForm.onsubmit=async event=>{
   event.preventDefault();

@@ -10,6 +10,6 @@ class HomePageTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Inventario Patrimonial');
+            ->assertSee('Sistema de Gestión Patrimonial');
     }
 }

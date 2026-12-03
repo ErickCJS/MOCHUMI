@@ -480,6 +480,99 @@ body{overflow-x:hidden}
 .mochumi-dialog .historyitem:last-child{border-bottom:0}
 .mochumi-dialog pre{max-width:100%;overflow:auto;white-space:pre-wrap;font-size:.72rem}
 
+/* Mejoras de legibilidad y estados interactivos */
+#page .stat,
+#page .panel,
+.mochumi-login-card,
+.mochumi-dialog{
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+#page .stat:hover,
+#page .panel:hover{
+  border-color:#cedae5;
+  box-shadow:0 8px 24px rgba(48,77,103,.07);
+}
+#page .btn,
+.mochumi-dialog .modalfoot .btn,
+.login-content .btn{
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+#page .btn:active,
+.mochumi-dialog .modalfoot .btn:active,
+.login-content .btn:active{transform:translateY(1px)}
+#page .btn:focus-visible,
+.mochumi-dialog button:focus-visible,
+.mochumi-dialog input:focus-visible,
+.mochumi-dialog select:focus-visible,
+.mochumi-dialog textarea:focus-visible,
+.login-content input:focus-visible,
+.login-content button:focus-visible{
+  outline:3px solid rgba(49,95,134,.18);
+  outline-offset:2px;
+}
+#page .badge{
+  min-width:34px;
+  justify-content:center;
+  border-radius:999px!important;
+  text-transform:none;
+}
+#page .badge.Bueno{color:#28725a;border-color:#cce4da;background:#edf7f3}
+#page .badge.Regular{color:#8a6418;border-color:#eadcaf;background:#fff8e8}
+#page .badge.Malo{color:#a34b43;border-color:#eccdc9;background:#fff2f0}
+#page .badge.En-uso{color:#315f86;border-color:#cbddec;background:#edf4fa}
+#page .badge.En-almacén{color:#607080;border-color:#dbe2e8;background:#f3f5f7}
+#page .badge.Devuelto{color:#6c5c98;border-color:#d8d1ea;background:#f5f2fb}
+.tablewrap tbody tr{transition:background-color .12s ease}
+.tablewrap tbody tr:hover{background:#f7fafc}
+#page .rowbtn{
+  min-width:31px;
+  min-height:31px;
+  margin:.08rem;
+  border-radius:6px!important;
+  cursor:pointer;
+}
+#page .rowbtn:hover{
+  color:#315f86;
+  background:#edf3f8;
+  border-color:#cbdce9;
+}
+#page .select-assets{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.5rem;
+  max-height:300px;
+  overflow:auto;
+  padding:.25rem;
+}
+#page .select-assets label{
+  display:flex;
+  align-items:flex-start;
+  gap:.5rem;
+  padding:.65rem;
+  border:1px solid var(--muni-line);
+  border-radius:8px;
+  background:#fff;
+  cursor:pointer;
+}
+#page .select-assets label:has(input:checked){
+  border-color:#b8cedd;
+  background:#edf4fa;
+}
+#page .select-assets input{margin-top:.12rem}
+#page .select-assets small{display:block;color:var(--muni-muted)}
+#page .pagination{padding:.65rem 1rem}
+#toast{z-index:3100!important;border-radius:8px!important;box-shadow:0 12px 36px rgba(20,38,52,.22)}
+
+@media(max-width:700px){
+  #page .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #page .actions .btn{width:100%}
+  #page .tablewrap table{min-width:820px}
+  #page .select-assets{grid-template-columns:1fr}
+  .municipal-page-head{align-items:flex-start}
+  .mochumi-navbar-copy{display:none}
+  .workspace-bar #today{display:none}
+}
+
 /* Modo oscuro: se adapta al selector de apariencia de AdminLTE */
 :root[data-bs-theme="dark"]{
   --muni-bg:#111923;

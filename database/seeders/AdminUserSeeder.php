@@ -10,6 +10,11 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
+        $adminPassword = (string) env('MOCHUMI_ADMIN_PASSWORD', '');
+        if (strlen($adminPassword) < 12) {
+            throw new \RuntimeException('Define MOCHUMI_ADMIN_PASSWORD con al menos 12 caracteres en .env antes de ejecutar los seeders.');
+        }
+
         User::updateOrCreate(
             ['username' => 'admin'],
             [
@@ -17,7 +22,7 @@ class AdminUserSeeder extends Seeder
                 'dni' => '',
                 'email' => 'admin@mochumi.gob.pe',
                 'office_id' => null,
-                'password_hash' => Hash::make('Mochumi2026!'),
+                'password_hash' => Hash::make($adminPassword),
                 'role' => 'admin',
                 'active' => true,
             ]

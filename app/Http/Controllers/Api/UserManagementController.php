@@ -22,7 +22,7 @@ class UserManagementController extends Controller
         $id = (int) $request->input('id', 0);
         $data = $request->validate([
             'full_name' => ['required', 'string', 'max:150'],
-            'username' => ['required', 'regex:/^[a-z0-9._-]{3,60}$/', Rule::unique('users', 'username')->ignore($id ?: null)],
+            'username' => ['required', 'regex:/^[a-z0-9._-]{3,60}$/', Rule::unique('usuarios', 'username')->ignore($id ?: null)],
             'dni' => ['nullable', 'regex:/^\d{8}$/'], 'email' => ['nullable', 'email', 'max:150'],
             'office_id' => ['nullable', 'integer', 'exists:oficinas,id'], 'role' => ['required', Rule::in(['admin', 'usuario'])],
             'password' => [$id ? 'nullable' : 'required', 'string', 'min:8'],

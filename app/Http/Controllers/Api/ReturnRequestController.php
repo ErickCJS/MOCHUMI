@@ -61,7 +61,7 @@ class ReturnRequestController extends Controller
                     'after_data' => json_encode($after, JSON_UNESCAPED_UNICODE), 'created_by' => $request->user()->id, 'created_at' => now(),
                 ]);
                 DB::table('bienes')->where('id', $asset->id)->update([
-                    'responsible' => '', 'office' => '', 'location' => '', 'address' => '', 'assigned_on' => null,
+                    'responsible' => '', 'office' => '', 'organ' => '', 'location' => '', 'address' => '', 'assigned_on' => null,
                     'situation' => 'D', 'state' => $state, 'updated_at' => now(),
                 ]);
                 ActivityLogger::record('Devolución', 'bien', (int) $asset->id, (array) $asset, $after);
