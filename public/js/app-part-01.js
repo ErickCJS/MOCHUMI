@@ -3,14 +3,76 @@ const FIELDS=[
  ['office','Oficina'],['organ','Órgano o unidad orgánica'],['location','Ubicación física'],['address','Dirección'],['responsible','Responsable']
 ];
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP_BASE=(document.querySelector('meta[name="app-url"]')?.content||'').replace(/\/$/,'');
+const APP_BASE=(window.MOCHUMI_BASE_URL||document.querySelector('meta[name="app-url"]')?.content||'').replace(/\/$/,'');
 let me=null,csrf='',assets=[],offices=[],users=[],page='dashboard',editing=null,inventoryPage=1,inventoryFilters={q:'',office:'',state:'',situation:'',brand:''};
-function toast(message){let el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3400)}
+function toast(message){let el=$('toast');if(!el)return;let body=el.querySelector('.toast-body');if(body)body.textContent=message;else el.textContent=message;if(window.bootstrap?.Toast){window.bootstrap.Toast.getOrCreateInstance(el,{delay:3400}).show()}else{el.classList.add('show')}}
 const API_PATHS={me:'/api/me',login:'/api/login',logout:'/api/logout',register:'/api/register','public-offices':'/api/offices/public',list:'/api/assets',history:'/api/assets/history',activity:'/api/activity','return-requests':'/api/return-requests','return-request':'/api/return-requests','return-request-close':'/api/return-requests/close',offices:'/api/offices','office-save':'/api/offices','office-toggle':'/api/offices/toggle',save:'/api/assets','delete':'/api/assets/delete',move:'/api/assets/movements',users:'/api/users','user-save':'/api/users','user-toggle':'/api/users/toggle','import-preview':'/api/import/preview','import-confirm':'/api/import/confirm','change-password':'/api/account/password'};
 async function api(action,data=null,query='',upload=false){let options={method:data===null?'GET':'POST',headers:{'Accept':'application/json','X-CSRF-TOKEN':csrf}};if(data!==null){if(upload)options.body=data;else{options.headers['Content-Type']='application/json';options.body=JSON.stringify(data)}}let suffix=query?('?'+query.replace(/^[?&]/,'')):'';let response=await fetch(APP_BASE+(API_PATHS[action]||('/api/'+encodeURIComponent(action)))+suffix,options);let result;try{result=await response.json()}catch{result={error:'Respuesta no válida del servidor'}}if(!response.ok)throw Error(result.error||result.message||'No se pudo completar la operación');return result}
 async function reload(){let result=await api('list');assets=result.assets;render()}
-async function start(user){me=user;$('login').style.display='none';$('app').style.display='block';let label=user.role==='admin'?'Administrador':(user.office||'Usuario'),initial=(user.name||'M').trim().charAt(0).toUpperCase();$('profileName').textContent=user.name;$('profileRole').textContent=label;$('profileAvatar').textContent=initial;$('topName').textContent=user.name;$('topRole').textContent=label;$('topAvatar').textContent=initial;$('usersNav').style.display=user.role==='admin'?'':'none';document.querySelectorAll('[data-admin="true"]').forEach(b=>b.style.display=user.role==='admin'?'':'none');offices=(await api(user.role==='admin'?'offices':'public-offices')).offices;await reload()}
-function addNav(){const nav=document.querySelector('#adminNav');[['assignment','Asignación de bienes','↗'],['offices','Oficinas y unidades','⌂'],['import','Importar Excel','⇧'],['activity','Historial general','◷']].forEach(([id,label,icon])=>{if(!nav.querySelector(`[data-page="${id}"]`)){let b=document.createElement('button');b.dataset.page=id;b.dataset.admin='true';b.innerHTML=`<span class="nav-icon">${icon}</span><span>${label}</span>`;nav.appendChild(b)}});document.querySelectorAll('.nav [data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)))}
-function setPage(name){page=name;inventoryPage=1;let titles={dashboard:'Panel de control',inventory:'Inventario de bienes',report:'Reportes',assignment:'Asignación de bienes',returns:'Devoluciones',offices:'Oficinas y unidades',users:'Usuarios',import:'Importar Excel',activity:'Historial general',security:'Mi cuenta'};document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if($('crumb'))$('crumb').textContent=titles[name]||name;$('sidebar')?.classList.remove('open');$('sidebarBackdrop')?.classList.remove('show');render()}
+function setText(id,value){const el=$(id);if(el)el.textContent=value??''}
+function updateNavbarUser(user){
+ const header=document.querySelector('.app-header');
+ if(!header)return;
+ let box=$('mochumi-navbar-user');
+ if(!box){
+  box=document.createElement('div');
+  box.id='mochumi-navbar-user';
+  box.className='mochumi-navbar-user';
+  box.setAttribute('aria-label','Usuario conectado');
+  header.appendChild(box);
+ }
+ const name=user.name||user.username||'Usuario';
+ const role=user.role==='admin'?'Administrador':(user.office||'Usuario');
+ const initial=String(name).trim().charAt(0).toUpperCase()||'U';
+ box.innerHTML=`<span class="mochumi-navbar-avatar">${esc(initial)}</span><span class="mochumi-navbar-copy"><strong>${esc(name)}</strong><small>${esc(role)}</small></span>`;
+}
+function updateAdminNavigation(){
+ const isAdmin=admin();
+ document.querySelectorAll('.app-sidebar [data-admin="true"]').forEach(link=>{
+  const item=link.closest('.nav-item')||link;
+  item.hidden=!isAdmin;
+ });
+ document.querySelectorAll('.app-sidebar .nav-header').forEach(header=>{
+  let item=header.nextElementSibling,hasVisible=false;
+  while(item&&!item.classList.contains('nav-header')){
+   if(item.classList.contains('nav-item')&&!item.hidden)hasVisible=true;
+   item=item.nextElementSibling;
+  }
+  header.hidden=!hasVisible;
+ });
+}
+async function start(user){
+ me=user;
+ const login=$('login'),app=$('app');
+ if(login)login.style.display='none';
+ if(app){app.classList.remove('d-none');app.style.display='block'}
+ const name=user.name||user.username||'Usuario';
+ const label=user.role==='admin'?'Administrador':(user.office||'Usuario');
+ const initial=String(name).trim().charAt(0).toUpperCase()||'U';
+ setText('profileName',name);
+ setText('profileRole',label);
+ setText('profileAvatar',initial);
+ updateNavbarUser(user);
+ updateAdminNavigation();
+ offices=(await api(user.role==='admin'?'offices':'public-offices')).offices||[];
+ await reload();
+ setPage(page||'dashboard');
+}
+function admin(){return me?.role==='admin'}function sitLabel(s){return s==='U'?'En uso':s==='D'?'Devuelto':'En almacén'}
+function badge(s){let cls=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-');return `<span class="badge ${esc(cls)}">${esc(s||'—')}</span>`}function setPage(name){
+ const adminPages=['assignment','offices','import','users','activity'];
+ if(!['dashboard','inventory','report','assignment','returns','offices','users','import','activity','security'].includes(name))name='dashboard';
+ if(!admin()&&adminPages.includes(name))name='dashboard';
+ page=name;
+ inventoryPage=1;
+ const titles={dashboard:'Panel de control',inventory:'Inventario de bienes',report:'Reportes patrimoniales',assignment:'Asignaciones y movimientos',returns:'Devoluciones',offices:'Oficinas y unidades orgánicas',users:'Usuarios y perfiles',import:'Importar fichas patrimoniales',activity:'Auditoría e historial',security:'Mi cuenta y seguridad'};
+ document.querySelectorAll('.app-sidebar .nav-sidebar [data-page]').forEach(link=>{
+  const active=link.dataset.page===name;
+  link.classList.toggle('active',active);
+  if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ });
+ setText('crumb',titles[name]||'Panel de control');
+ render();
+}
 function admin(){return me?.role==='admin'}function sitLabel(s){return s==='U'?'En uso':s==='D'?'Devuelto':'En almacén'}
 function badge(s){let cls=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-');return `<span class="badge ${esc(cls)}">${esc(s||'—')}</span>`}
