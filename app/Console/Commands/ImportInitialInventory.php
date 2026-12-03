@@ -45,6 +45,10 @@ class ImportInitialInventory extends Command
 
                     foreach (preg_split('/\R/', $sql) ?: [] as $line) {
                         $statement = trim($line);
+
+                        // Los fragmentos históricos usan el nombre inglés `offices`,
+                        // pero el esquema actual de la aplicación utiliza `oficinas`.
+                        $statement = preg_replace('/\\bFROM\\s+offices\\b/i', 'FROM oficinas', $statement) ?? $statement;
                         foreach (array_keys($counts) as $table) {
                             if (preg_match('/^INSERT IGNORE INTO ' . $table . '\\b/i', $statement)) {
                                 DB::unprepared($statement);
