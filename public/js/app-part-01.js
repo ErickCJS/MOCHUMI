@@ -66,10 +66,14 @@ function badge(s){let cls=String(s||'').normalize('NFD').replace(/[\u0300-\u036f
  page=name;
  inventoryPage=1;
  const titles={dashboard:'Panel de control',inventory:'Inventario de bienes',report:'Reportes patrimoniales',assignment:'Asignaciones y movimientos',returns:'Devoluciones',offices:'Oficinas y unidades orgánicas',users:'Usuarios y perfiles',import:'Importar fichas patrimoniales',activity:'Auditoría e historial',security:'Mi cuenta y seguridad'};
- document.querySelectorAll('.app-sidebar .nav-sidebar [data-page]').forEach(link=>{
-  const active=link.dataset.page===name;
-  link.classList.toggle('active',active);
-  if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ document.querySelectorAll('.app-sidebar .nav-sidebar [data-page]').forEach(item=>{
+  const link=item.matches('.nav-link')?item:item.querySelector('.nav-link');
+  const active=item.dataset.page===name;
+  item.classList.toggle('active',active);
+  if(link){
+   link.classList.toggle('active',active);
+   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  }
  });
  setText('crumb',titles[name]||'Panel de control');
  render();
