@@ -11,8 +11,16 @@ async function api(action,data=null,query='',upload=false){let options={method:d
 async function reload(){let result=await api('list');assets=result.assets;render()}
 function setText(id,value){const el=$(id);if(el)el.textContent=value??''}
 function updateNavbarUser(user){
- const list=document.querySelector('.app-header .navbar-nav.ms-auto');
- if(!list)return;
+ const header=document.querySelector('.app-header');
+ if(!header)return;
+ let list=header.querySelector('.navbar-nav.ms-auto')||header.querySelector('.navbar-nav:last-of-type');
+ if(!list){
+  const nav=header.querySelector('.navbar');
+  if(!nav)return;
+  list=document.createElement('ul');
+  list.className='navbar-nav ms-auto align-items-center';
+  nav.appendChild(list);
+ }
  let item=$('mochumi-navbar-user-item');
  if(!item){
   item=document.createElement('li');
@@ -34,8 +42,8 @@ function updateNavbarUser(user){
   copy.append(strong,small);
   wrap.append(avatar,copy);
   item.appendChild(wrap);
-  list.appendChild(item);
  }
+ if(item.parentElement!==list)list.appendChild(item);
  const name=user.name||user.username||'Usuario';
  const role=user.role==='admin'?'Administrador':(user.office||'Usuario');
  setText('mochumi-navbar-avatar',String(name).trim().charAt(0).toUpperCase()||'U');
