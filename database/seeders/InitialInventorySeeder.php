@@ -10,7 +10,7 @@ class InitialInventorySeeder extends Seeder
 {
     public function run(): void
     {
-        $exitCode = Artisan::call('inventory:import-initial');
+        $exitCode = Artisan::call('inventory:import-initial', ['--force' => true]);
         $output = trim(Artisan::output());
         if ($output !== '') {
             $this->command?->line($output);

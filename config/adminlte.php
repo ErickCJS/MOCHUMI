@@ -771,112 +771,55 @@ return [
     */
 
     'menu' => [
-        // Controles de apariencia y visualización en la barra superior.
+        ['type' => 'darkmode-widget', 'topnav_right' => true],
+        ['type' => 'fullscreen-widget', 'topnav_right' => true],
+
+        ['header' => 'INICIO'],
         [
-            'type' => 'darkmode-widget',
-            'topnav_right' => true,
-        ],
-        [
-            'type' => 'fullscreen-widget',
-            'topnav_right' => true,
+            'text' => 'Panel de control', 'url' => '#', 'icon' => 'bi bi-speedometer2',
+            'id' => 'nav-dashboard', 'data' => ['page' => 'dashboard'],
         ],
 
-        // INICIO
+        ['header' => 'GESTIÓN DE BIENES'],
         [
-            'header' => 'INICIO',
+            'text' => 'Bienes patrimoniales', 'icon' => 'bi bi-box-seam', 'id' => 'nav-assets-group',
+            'submenu' => [
+                ['text' => 'Inventario de bienes', 'url' => '#', 'icon' => 'bi bi-list-ul', 'id' => 'nav-inventory', 'data' => ['page' => 'inventory']],
+                ['text' => 'Importar desde Excel', 'url' => '#', 'icon' => 'bi bi-file-earmark-spreadsheet', 'id' => 'nav-import', 'data' => ['page' => 'import', 'admin' => 'true']],
+            ],
         ],
         [
-            'text' => 'Panel de control',
-            'url' => '#',
-            'icon' => 'bi bi-speedometer2',
-            'id' => 'nav-dashboard',
-            'data' => ['page' => 'dashboard'],
-        ],
-
-        // GESTIÓN PATRIMONIAL
-        [
-            'header' => 'GESTIÓN PATRIMONIAL',
-        ],
-        [
-            'text' => 'Inventario de bienes',
-            'url' => '#',
-            'icon' => 'bi bi-box-seam',
-            'id' => 'nav-inventory',
-            'data' => ['page' => 'inventory'],
-        ],
-        [
-            'text' => 'Asignaciones y movimientos',
-            'url' => '#',
-            'icon' => 'bi bi-arrow-left-right',
-            'id' => 'nav-assignment',
-            'data' => ['page' => 'assignment', 'admin' => 'true'],
-        ],
-        [
-            'text' => 'Devoluciones',
-            'url' => '#',
-            'icon' => 'bi bi-box-arrow-in-down',
-            'id' => 'nav-returns',
-            'data' => ['page' => 'returns'],
-        ],
-        [
-            'text' => 'Importar fichas patrimoniales',
-            'url' => '#',
-            'icon' => 'bi bi-file-earmark-spreadsheet',
-            'id' => 'nav-import',
-            'data' => ['page' => 'import', 'admin' => 'true'],
+            'text' => 'Movimientos', 'icon' => 'bi bi-arrow-left-right', 'id' => 'nav-movements-group',
+            'submenu' => [
+                ['text' => 'Asignaciones', 'url' => '#', 'icon' => 'bi bi-box-arrow-up-right', 'id' => 'nav-assignment', 'data' => ['page' => 'assignment', 'admin' => 'true']],
+                ['text' => 'Devoluciones', 'url' => '#', 'icon' => 'bi bi-box-arrow-in-down', 'id' => 'nav-returns', 'data' => ['page' => 'returns']],
+            ],
         ],
 
-        // ORGANIZACIÓN MUNICIPAL
+        ['header' => 'ADMINISTRACIÓN'],
         [
-            'header' => 'ORGANIZACIÓN MUNICIPAL',
-        ],
-        [
-            'text' => 'Oficinas y unidades orgánicas',
-            'url' => '#',
-            'icon' => 'bi bi-diagram-3',
-            'id' => 'nav-offices',
-            'data' => ['page' => 'offices', 'admin' => 'true'],
-        ],
-        [
-            'text' => 'Usuarios y perfiles',
-            'url' => '#',
-            'icon' => 'bi bi-people',
-            'id' => 'usersNav',
-            'data' => ['page' => 'users', 'admin' => 'true'],
+            'text' => 'Organización municipal', 'icon' => 'bi bi-diagram-3', 'id' => 'nav-organization-group',
+            'submenu' => [
+                ['text' => 'Oficinas y unidades', 'url' => '#', 'icon' => 'bi bi-building', 'id' => 'nav-offices', 'data' => ['page' => 'offices', 'admin' => 'true']],
+                ['text' => 'Usuarios y perfiles', 'url' => '#', 'icon' => 'bi bi-people', 'id' => 'usersNav', 'data' => ['page' => 'users', 'admin' => 'true']],
+            ],
         ],
 
-        // CONSULTAS Y CONTROL
+        ['header' => 'CONSULTAS'],
         [
-            'header' => 'CONSULTAS Y CONTROL',
-        ],
-        [
-            'text' => 'Reportes patrimoniales',
-            'url' => '#',
-            'icon' => 'bi bi-file-earmark-bar-graph',
-            'id' => 'nav-report',
-            'data' => ['page' => 'report'],
-        ],
-        [
-            'text' => 'Auditoría e historial',
-            'url' => '#',
-            'icon' => 'bi bi-clock-history',
-            'id' => 'nav-activity',
-            'data' => ['page' => 'activity', 'admin' => 'true'],
+            'text' => 'Reportes y auditoría', 'icon' => 'bi bi-clipboard-data', 'id' => 'nav-reports-group',
+            'submenu' => [
+                ['text' => 'Reportes patrimoniales', 'url' => '#', 'icon' => 'bi bi-file-earmark-bar-graph', 'id' => 'nav-report', 'data' => ['page' => 'report']],
+                ['text' => 'Historial de operaciones', 'url' => '#', 'icon' => 'bi bi-clock-history', 'id' => 'nav-activity', 'data' => ['page' => 'activity', 'admin' => 'true']],
+            ],
         ],
 
-        // CUENTA
+        ['header' => 'CUENTA'],
         [
-            'header' => 'CUENTA',
-        ],
-        [
-            'text' => 'Mi cuenta y seguridad',
-            'url' => '#',
-            'icon' => 'bi bi-person-gear',
-            'id' => 'nav-security',
-            'data' => ['page' => 'security'],
+            'text' => 'Mi cuenta y seguridad', 'url' => '#', 'icon' => 'bi bi-person-gear',
+            'id' => 'nav-security', 'data' => ['page' => 'security'],
         ],
     ],
-
     'filters' => [
         JeroenNoten\LaravelAdminLte\Menu\Filters\GateFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\HrefFilter::class,
@@ -900,23 +843,31 @@ return [
     */
 
     'plugins' => [
+        'JQuery' => [
+            'active' => true,
+            'files' => [[
+                'type' => 'js',
+                'asset' => false,
+                'location' => 'https://code.jquery.com/jquery-3.7.1.min.js',
+            ]],
+        ],
         'Datatables' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',
                     'asset' => false,
-                    'location' => '//cdn.datatables.net/2.3.8/js/dataTables.min.js',
+                    'location' => 'https://cdn.datatables.net/2.3.8/js/dataTables.min.js',
                 ],
                 [
                     'type' => 'js',
                     'asset' => false,
-                    'location' => '//cdn.datatables.net/2.3.8/js/dataTables.bootstrap5.min.js',
+                    'location' => 'https://cdn.datatables.net/2.3.8/js/dataTables.bootstrap5.min.js',
                 ],
                 [
                     'type' => 'css',
                     'asset' => false,
-                    'location' => '//cdn.datatables.net/2.3.8/css/dataTables.bootstrap5.min.css',
+                    'location' => 'https://cdn.datatables.net/2.3.8/css/dataTables.bootstrap5.min.css',
                 ],
             ],
         ],

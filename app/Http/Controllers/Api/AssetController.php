@@ -18,6 +18,68 @@ class AssetController extends Controller
         }
         return response()->json(['assets' => $query->get()]);
     }
+    public function table(Request $request): JsonResponse
+    {
+        $base = DB::table('bienes')->where('active', 1);
+        if (!$this->admin($request)) {
+            $office = $request->user()->office?->name ?? '';
+            $base->where('office', $office);
+        }
+
+        // recordsTotal respeta el ámbito del usuario, pero no los filtros
+        // de búsqueda que DataTables aplica en cada página.
+        $recordsTotal = (clone $base)->count();
+        $query = clone $base;
+
+        $search = trim((string) $request->input('search.value', ''));
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search): void {
+                foreach (['code', 'internal_code', 'name', 'brand', 'model', 'office', 'responsible', 'organ', 'location', 'serial', 'processor', 'ram', 'state'] as $column) {
+                    $builder->orWhere($column, 'like', '%'.$search.'%');
+                }
+                $builder->orWhereRaw("CASE situation WHEN 'U' THEN 'En uso' WHEN 'D' THEN 'Devuelto' ELSE 'En almacén' END LIKE ?", ['%'.$search.'%']);
+            });
+        }
+
+        foreach (['office', 'brand', 'state'] as $filter) {
+            $value = trim((string) $request->query($filter, ''));
+            if ($value !== '') {
+                $query->where($filter, $value);
+            }
+        }
+
+        $situation = (string) $request->query('situation', '');
+        if ($situation === '-') {
+            $query->where(function ($builder): void {
+                $builder->whereNull('situation')->orWhere('situation', '');
+            });
+        } elseif (in_array($situation, ['U', 'D'], true)) {
+            $query->where('situation', $situation);
+        }
+
+        $recordsFiltered = (clone $query)->count();
+        $orderColumns = [0 => 'id', 1 => 'code', 2 => 'name', 3 => 'office', 4 => 'state', 5 => 'situation', 6 => 'location'];
+        $orderIndex = (int) $request->input('order.0.column', 0);
+        $orderColumn = $orderColumns[$orderIndex] ?? 'id';
+        $direction = strtolower((string) $request->input('order.0.dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 10);
+        $length = $length < 1 ? 10 : min($length, 100);
+
+        $data = $query->orderBy($orderColumn, $direction)
+            ->orderBy('id')
+            ->offset($start)
+            ->limit($length)
+            ->get();
+
+        return response()->json([
+            'draw' => max(0, (int) $request->input('draw', 0)),
+            'recordsTotal' => $recordsTotal,
+            'recordsFiltered' => $recordsFiltered,
+            'data' => $data,
+        ]);
+    }
+
     public function history(Request $request): JsonResponse
     {
         $assetId = (int) $request->query('id', 0);

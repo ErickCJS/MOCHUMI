@@ -6,13 +6,21 @@ const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g
 const APP_BASE=(window.MOCHUMI_BASE_URL||document.querySelector('meta[name="app-url"]')?.content||'').replace(/\/$/,'');
 let me=null,csrf='',assets=[],offices=[],users=[],page='dashboard',editing=null,inventoryPage=1,inventoryFilters={q:'',office:'',state:'',situation:'',brand:''};
 function toast(message){let el=$('toast');if(!el)return;let body=el.querySelector('.toast-body');if(body)body.textContent=message;else el.textContent=message;if(window.bootstrap?.Toast){window.bootstrap.Toast.getOrCreateInstance(el,{delay:3400}).show()}else{el.classList.add('show')}}
-const API_PATHS={me:'/api/me',login:'/api/login',logout:'/api/logout',register:'/api/register','public-offices':'/api/offices/public',list:'/api/assets',history:'/api/assets/history',activity:'/api/activity','return-requests':'/api/return-requests','return-request':'/api/return-requests','return-request-close':'/api/return-requests/close',offices:'/api/offices','office-save':'/api/offices','office-toggle':'/api/offices/toggle',save:'/api/assets','delete':'/api/assets/delete',move:'/api/assets/movements',users:'/api/users','user-save':'/api/users','user-toggle':'/api/users/toggle','import-preview':'/api/import/preview','import-confirm':'/api/import/confirm','change-password':'/api/account/password'};
+const API_PATHS={me:'/api/me',login:'/api/login',logout:'/api/logout',register:'/api/register','public-offices':'/api/offices/public',list:'/api/assets','assets-table':'/api/assets/table',history:'/api/assets/history',activity:'/api/activity','return-requests':'/api/return-requests','return-request':'/api/return-requests','return-request-close':'/api/return-requests/close',offices:'/api/offices','office-save':'/api/offices','office-toggle':'/api/offices/toggle',save:'/api/assets','delete':'/api/assets/delete',move:'/api/assets/movements',users:'/api/users','user-save':'/api/users','user-toggle':'/api/users/toggle','import-preview':'/api/import/preview','import-confirm':'/api/import/confirm','change-password':'/api/account/password'};
 async function api(action,data=null,query='',upload=false){let options={method:data===null?'GET':'POST',headers:{'Accept':'application/json','X-CSRF-TOKEN':csrf}};if(data!==null){if(upload)options.body=data;else{options.headers['Content-Type']='application/json';options.body=JSON.stringify(data)}}let suffix=query?('?'+query.replace(/^[?&]/,'')):'';let response=await fetch(APP_BASE+(API_PATHS[action]||('/api/'+encodeURIComponent(action)))+suffix,options);let result;try{result=await response.json()}catch{result={error:'Respuesta no válida del servidor'}}if(!response.ok)throw Error(result.error||result.message||'No se pudo completar la operación');return result}
 async function reload(){let result=await api('list');assets=result.assets;render()}
 function setText(id,value){const el=$(id);if(el)el.textContent=value??''}
 function updateNavbarUser(user){
- const list=document.querySelector('.app-header .navbar-nav.ms-auto');
- if(!list)return;
+ const header=document.querySelector('.app-header');
+ if(!header)return;
+ let list=header.querySelector('.navbar-nav.ms-auto')||header.querySelector('.navbar-nav:last-of-type');
+ if(!list){
+  const nav=header.querySelector('.navbar');
+  if(!nav)return;
+  list=document.createElement('ul');
+  list.className='navbar-nav ms-auto align-items-center';
+  nav.appendChild(list);
+ }
  let item=$('mochumi-navbar-user-item');
  if(!item){
   item=document.createElement('li');
@@ -34,8 +42,16 @@ function updateNavbarUser(user){
   copy.append(strong,small);
   wrap.append(avatar,copy);
   item.appendChild(wrap);
-  list.appendChild(item);
  }
+ if(item.parentElement!==list)list.appendChild(item);
+ let logoutItem=$('mochumi-navbar-logout-item');
+ if(!logoutItem){
+  logoutItem=document.createElement('li');logoutItem.id='mochumi-navbar-logout-item';logoutItem.className='nav-item d-flex align-items-center ms-1';
+  const logout=document.createElement('button');logout.type='button';logout.id='mochumi-logout';logout.className='btn btn-outline-danger btn-sm mochumi-logout';
+  logout.innerHTML='<i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i><span>Cerrar sesión</span>';logout.setAttribute('aria-label','Cerrar sesión');logout.title='Cerrar sesión';
+  logout.addEventListener('click',()=>window.confirmMochumiLogout?.());logoutItem.appendChild(logout);
+ }
+ if(logoutItem.parentElement!==list)list.appendChild(logoutItem);
  const name=user.name||user.username||'Usuario';
  const role=user.role==='admin'?'Administrador':(user.office||'Usuario');
  setText('mochumi-navbar-avatar',String(name).trim().charAt(0).toUpperCase()||'U');
@@ -48,6 +64,10 @@ function updateAdminNavigation(){
   const item=link.closest('.nav-item')||link;
   item.hidden=!isAdmin;
  });
+ document.querySelectorAll('.app-sidebar .nav-sidebar .has-treeview').forEach(group=>{
+  const visibleChild=[...group.querySelectorAll('.nav-treeview [data-page]')].some(link=>!link.closest('.nav-item')?.hidden);
+  group.hidden=!visibleChild;
+ }); 
  document.querySelectorAll('.app-sidebar .nav-header').forEach(header=>{
   let item=header.nextElementSibling,hasVisible=false;
   while(item&&!item.classList.contains('nav-header')){
@@ -107,6 +127,12 @@ function setPage(name){
    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   }
  });
+ document.querySelectorAll('.app-sidebar .nav-sidebar .has-treeview').forEach(group=>{
+  const active=!!group.querySelector('.nav-treeview [data-page="'+name+'"]');
+  group.classList.toggle('menu-open',active);
+  const trigger=group.querySelector(':scope > .nav-link');
+  if(trigger)trigger.classList.toggle('active',active);
+ });
  setText('crumb',titles[name]||'Panel de control');
  try {
   render();
@@ -114,7 +140,7 @@ function setPage(name){
   console.error('Error al renderizar la sección:', exception);
   const pageElement=$('page');
   if(pageElement){
-   pageElement.innerHTML='<section class="panel reportbox"><h2>No se pudo mostrar esta sección</h2><p>Recargue la página o vuelva al panel de control.</p><button class="btn primary" onclick="setPage(\'dashboard\')">Volver al panel</button></section>';
+   pageElement.innerHTML='<section class="panel reportbox"><h2>No se pudo mostrar esta sección</h2><p>Recargue la página o vuelva al panel de control.</p><button class="btn btn-primary" onclick="setPage(\'dashboard\')">Volver al panel</button></section>';
   }
  }
 }

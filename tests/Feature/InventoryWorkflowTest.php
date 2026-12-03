@@ -7,6 +7,8 @@ use App\Models\Office;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -40,6 +42,7 @@ class InventoryWorkflowTest extends TestCase
                 'code' => 'TEST-001',
                 'name' => 'Equipo de prueba',
                 'state' => 'Bueno',
+                'situation' => 'D',
             ])
             ->assertOk()
             ->assertJsonPath('ok', true);
@@ -59,6 +62,50 @@ class InventoryWorkflowTest extends TestCase
         $this->get('/exports/excel')->assertOk();
         $this->get('/exports/pdf')->assertOk();
         $this->getJson('/api/activity')->assertOk()->assertJsonPath('events.0.entity', 'bien');
+    }
+
+    public function test_asset_cannot_be_assigned_twice_without_a_return(): void
+    {
+        $asset = Asset::create([
+            'code' => 'TEST-DOUBLE-ASSIGN',
+            'name' => 'Bien de prueba',
+            'situation' => 'U',
+            'state' => 'Bueno',
+            'active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->postJson('/api/assets/movements', [
+                'asset_id' => $asset->id,
+                'movement_type' => 'Asignación',
+                'recipient' => 'Otro responsable',
+                'office' => $this->office->name,
+            ])
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('movimientos_bienes', 0);
+    }
+
+    public function test_asset_cannot_be_returned_when_it_is_not_assigned(): void
+    {
+        $asset = Asset::create([
+            'code' => 'TEST-RETURN-UNASSIGNED',
+            'name' => 'Bien en almacén',
+            'situation' => 'D',
+            'state' => 'Bueno',
+            'active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->postJson('/api/assets/movements', [
+                'asset_id' => $asset->id,
+                'movement_type' => 'Devolución',
+                'received_by' => 'Administrador de pruebas',
+                'return_state' => 'Bueno',
+            ])
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('movimientos_bienes', 0);
     }
 
     public function test_user_can_request_and_administrator_can_close_a_return(): void
@@ -128,6 +175,29 @@ class InventoryWorkflowTest extends TestCase
         $this->assertTrue(Hash::check('nueva-password-de-prueba', $this->admin->fresh()->password_hash));
     }
 
+
+    public function test_user_password_hash_is_never_written_to_activity_log(): void
+    {
+        $this->actingAs($this->admin)
+            ->postJson('/api/users', [
+                'full_name' => 'Usuario de auditoría',
+                'username' => 'usuario-auditoria',
+                'email' => 'auditoria@example.test',
+                'role' => 'usuario',
+                'password' => 'clave-segura-prueba',
+            ])
+            ->assertOk();
+
+        $event = DB::table('registro_actividades')
+            ->where('entity', 'usuario')
+            ->latest('id')
+            ->first();
+
+        $this->assertNotNull($event);
+        $this->assertStringNotContainsString('password_hash', (string) $event->after_data);
+        $this->assertStringNotContainsString('clave-segura-prueba', (string) $event->after_data);
+    }
+
     public function test_administrator_can_preview_and_confirm_an_excel_inventory_import(): void
     {
         $book = new Spreadsheet();
@@ -159,4 +229,72 @@ class InventoryWorkflowTest extends TestCase
         $this->assertDatabaseHas('bienes', ['code' => 'TEST-IMPORT-001', 'name' => 'Bien importado de prueba']);
         $this->assertDatabaseHas('oficinas', ['name' => 'Oficina importada']);
     }
+
+    public function test_admin_seeder_is_idempotent_and_preserves_existing_password(): void
+    {
+        putenv('MOCHUMI_ADMIN_PASSWORD=clave-inicial-segura-2026');
+        $_ENV['MOCHUMI_ADMIN_PASSWORD'] = 'clave-inicial-segura-2026';
+        $_SERVER['MOCHUMI_ADMIN_PASSWORD'] = 'clave-inicial-segura-2026';
+
+        $this->seed(\Database\Seeders\AdminUserSeeder::class);
+        $admin = User::where('username', 'admin')->firstOrFail();
+
+        $this->assertSame('admin@mochumi.gob.pe', $admin->email);
+        $this->assertSame(1, (int) $admin->active);
+        $originalHash = $admin->password_hash;
+
+        putenv('MOCHUMI_ADMIN_PASSWORD=otra-clave-no-debe-aplicarse');
+        $_ENV['MOCHUMI_ADMIN_PASSWORD'] = 'otra-clave-no-debe-aplicarse';
+        $_SERVER['MOCHUMI_ADMIN_PASSWORD'] = 'otra-clave-no-debe-aplicarse';
+
+        $this->seed(\Database\Seeders\AdminUserSeeder::class);
+
+        $this->assertSame($originalHash, $admin->fresh()->password_hash);
+    }
+
+
+    public function test_inventory_datatable_returns_filtered_server_side_rows(): void
+    {
+        Asset::create([
+            'code' => 'TEST-TABLE-001',
+            'name' => 'Laptop institucional',
+            'brand' => 'Lenovo',
+            'office' => $this->office->name,
+            'state' => 'Bueno',
+            'situation' => 'U',
+            'active' => true,
+        ]);
+        Asset::create([
+            'code' => 'TEST-TABLE-002',
+            'name' => 'Impresora institucional',
+            'brand' => 'Epson',
+            'office' => $this->office->name,
+            'state' => 'Regular',
+            'situation' => '',
+            'active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->getJson('/api/assets/table?draw=4&start=0&length=10&search%5Bvalue%5D=Laptop')
+            ->assertOk()
+            ->assertJsonPath('draw', 4)
+            ->assertJsonPath('recordsTotal', 2)
+            ->assertJsonPath('recordsFiltered', 1)
+            ->assertJsonPath('data.0.code', 'TEST-TABLE-001');
+    }
+
+
+
+    public function test_initial_inventory_seeder_retries_missing_rows_without_deleting_existing_data(): void
+    {
+        Artisan::shouldReceive('call')
+            ->once()
+            ->with('inventory:import-initial', ['--force' => true])
+            ->andReturn(0);
+        Artisan::shouldReceive('output')->once()->andReturn('');
+
+        (new \Database\Seeders\InitialInventorySeeder())->run();
+    }
+
+
 }

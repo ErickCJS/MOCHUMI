@@ -70,11 +70,6 @@
 </div>
 
 <div id="app" class="{{ request()->routeIs('main') ? '' : 'd-none' }}">
-    <div class="d-flex justify-content-end mb-3">
-        <button id="logout" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
-        </button>
-    </div>
     <div id="page" aria-live="polite"></div>
 </div>
 
@@ -82,7 +77,7 @@
     <form class="mochumi-dialog" id="assetForm" autocomplete="off">
         <div class="modalhead">
             <strong id="modalTitle">Registrar bien</strong>
-            <button type="button" class="rowbtn" id="close" aria-label="Cerrar">×</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rowbtn" id="close" aria-label="Cerrar">×</button>
         </div>
         <div class="modalgrid" id="fields"></div>
         <div class="modalfoot">
@@ -96,7 +91,7 @@
     <form class="mochumi-dialog" id="moveForm" autocomplete="off">
         <div class="modalhead">
             <strong id="moveTitle">Asignar bien</strong>
-            <button type="button" class="rowbtn" onclick="closeMove()" aria-label="Cerrar">×</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rowbtn" onclick="closeMove()" aria-label="Cerrar">×</button>
         </div>
         <div class="modalgrid" id="moveFields"></div>
         <div class="modalfoot">
@@ -116,7 +111,7 @@
 @stop
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=3.0.0">
+<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=4.3.0">
 @stop
 
 @section('js')
@@ -127,29 +122,9 @@
     const muniNav = document.querySelector('.app-sidebar .nav-sidebar');
     if (muniNav) muniNav.id = 'adminNav';
 </script>
-<script src="{{ route('mochumi.app.js') }}?v=3.5.0"></script>
+<script src="{{ route('mochumi.app.js') }}?v=4.3.0"></script>
 <script>
-    (() => {
-        // Mantener el idioma visible de toda la interfaz en español.
-        document.documentElement.lang = 'es';
-
-        const traducirPanel = (root) => {
-            if (!root) return;
-            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-            let node;
-            while ((node = walker.nextNode())) {
-                node.nodeValue = node.nodeValue.replaceAll('Dashboard', 'Panel de control');
-            }
-        };
-
-        const panel = document.getElementById('app');
-        traducirPanel(panel);
-
-        if (panel && 'MutationObserver' in window) {
-            new MutationObserver(() => traducirPanel(panel))
-                .observe(panel, { childList: true, subtree: true, characterData: true });
-        }
-    })();
+    document.documentElement.lang = 'es';
 </script>
 <script>
     (() => {
