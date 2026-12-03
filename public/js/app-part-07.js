@@ -28,15 +28,14 @@ function init(){
  const today=$('today');
  if(today)today.textContent=new Intl.DateTimeFormat('es-PE',{dateStyle:'long'}).format(new Date());
 
- const nav=document.querySelector('.app-sidebar .nav-sidebar');
- if(nav){
-  nav.addEventListener('click',event=>{
-   const link=event.target.closest('[data-page]');
-   if(!link||!nav.contains(link))return;
-   event.preventDefault();
-   setPage(link.dataset.page);
-  });
- }
+ // Delegación global: la navegación sigue respondiendo aunque AdminLTE
+ // termine de insertar o reconstruir sus enlaces después de cargar el script.
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('.app-sidebar [data-page]');
+  if(!link)return;
+  event.preventDefault();
+  setPage(link.dataset.page);
+ });
 
  const assetModal=$('modal');
  const closeAsset=()=>assetModal?.classList.remove('show');
@@ -73,7 +72,12 @@ function init(){
   csrf=result.csrf||'';
   if(result.user)await start(result.user);
   else if(loginForm)addRegistration();
- }).catch(exception=>toast('No se pudo comprobar la sesión: '+(exception.message||'Error de conexión')));
+ }).catch(exception=>{
+  const app=$('app'),login=$('login');
+  if(app)app.classList.add('d-none');
+  if(login)login.style.display='';
+  toast('No se pudo comprobar la sesión: '+(exception.message||'Error de conexión'));
+ });
 }
 
 init();
