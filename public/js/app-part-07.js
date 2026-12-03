@@ -38,6 +38,12 @@ function init(){
   themeObserver.observe(root,{attributes:true,attributeFilter:['class','data-bs-theme']});
   themeObserver.observe(body,{attributes:true,attributeFilter:['class','data-bs-theme']});
  }
+ const pageRoot=$('page');
+ if(pageRoot&&window.initMochumiTables){
+  const tableObserver=new MutationObserver(()=>window.initMochumiTables(pageRoot));
+  tableObserver.observe(pageRoot,{childList:true,subtree:true});
+  window.initMochumiTables(pageRoot);
+ }
  const today=$('today');
  const updateClock=()=>{
   if(!today)return;
@@ -76,7 +82,7 @@ function init(){
 
  document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
-  document.querySelectorAll('.backdrop.show').forEach(element=>element.classList.remove('show'));
+  document.querySelectorAll('.backdrop.show').forEach(element=>{if(element.close)element.close();else element.classList.remove('show')});
  });
 
  const loginForm=$('loginForm');
@@ -94,11 +100,7 @@ function init(){
   }
  };
 
- const logout=$('logout');
- if(logout)logout.onclick=async()=>{
-  try{await api('logout',{});window.location.reload()}
-  catch(exception){toast(exception.message||'No se pudo cerrar la sesión.')}
- };
+ // El botón de salida vive en la barra superior y solicita confirmación antes de cerrar.
 
  api('me').then(async result=>{
   csrf=result.csrf||'';
