@@ -44,6 +44,14 @@ function updateNavbarUser(user){
   item.appendChild(wrap);
  }
  if(item.parentElement!==list)list.appendChild(item);
+ let logoutItem=$('mochumi-navbar-logout-item');
+ if(!logoutItem){
+  logoutItem=document.createElement('li');logoutItem.id='mochumi-navbar-logout-item';logoutItem.className='nav-item d-flex align-items-center ms-1';
+  const logout=document.createElement('button');logout.type='button';logout.id='mochumi-logout';logout.className='btn btn-outline-danger btn-sm mochumi-logout';
+  logout.innerHTML='<i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i><span>Cerrar sesión</span>';logout.setAttribute('aria-label','Cerrar sesión');logout.title='Cerrar sesión';
+  logout.addEventListener('click',()=>window.confirmMochumiLogout?.());logoutItem.appendChild(logout);
+ }
+ if(logoutItem.parentElement!==list)list.appendChild(logoutItem);
  const name=user.name||user.username||'Usuario';
  const role=user.role==='admin'?'Administrador':(user.office||'Usuario');
  setText('mochumi-navbar-avatar',String(name).trim().charAt(0).toUpperCase()||'U');
