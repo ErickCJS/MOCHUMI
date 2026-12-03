@@ -21,8 +21,8 @@ window.confirmMochumiLogout=function(){
 }
 function initMochumiTables(root=document){
  const jq=window.jQuery;if(!jq||!jq.fn||!jq.fn.DataTable||!root.querySelectorAll)return;
- root.querySelectorAll('#page table:not(.official-table):not(.dataTable):not(.inventory-panel table)').forEach(table=>{
-  if(table.closest('.dt-container')||table.dataset.dtReady==='1')return;
+ root.querySelectorAll('table:not(.official-table):not(.dataTable)').forEach(table=>{
+  if(table.closest('.inventory-panel')||table.closest('.dt-container')||table.dataset.dtReady==='1')return;
   const cells=table.tHead&&table.tHead.rows[0]?table.tHead.rows[0].cells:null,last=cells&&cells.length?cells[cells.length-1]:null,actionColumn=!!(last&&!last.textContent.trim());
   try{table.dataset.dtReady='1';jq(table).DataTable({autoWidth:false,deferRender:true,pageLength:10,lengthMenu:[[10,25,50,100],[10,25,50,100]],order:[],scrollX:true,stateSave:false,columnDefs:actionColumn?[{targets:-1,orderable:false,searchable:false}]:[],language:{emptyTable:'No hay registros disponibles',info:'Mostrando _START_ a _END_ de _TOTAL_ registros',infoEmpty:'Mostrando 0 a 0 de 0 registros',infoFiltered:'(filtrado de _MAX_ registros)',lengthMenu:'Mostrar _MENU_',loadingRecords:'Cargando…',processing:'Procesando…',search:'Buscar:',searchPlaceholder:'Escribe para filtrar…',zeroRecords:'No se encontraron coincidencias',paginate:{first:'Primero',last:'Último',next:'Siguiente',previous:'Anterior'}}});}
   catch(error){delete table.dataset.dtReady;console.error('No se pudo inicializar DataTables:',error)}
