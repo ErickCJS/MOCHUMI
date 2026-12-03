@@ -37,9 +37,9 @@ return [
     |
     */
 
-    'title' => 'Gestión Patrimonial',
+    'title' => 'AdminLTE 4',
     'title_prefix' => '',
-    'title_postfix' => ' | Municipalidad Distrital de Mochumí',
+    'title_postfix' => '',
 
     /*
     |--------------------------------------------------------------------------
@@ -77,12 +77,12 @@ return [
     |
     */
 
-    'logo' => '<b>MOCHUMÍ</b> <span class="fw-light">Patrimonio</span>',
+    'logo' => '<b>Admin</b>LTE',
     'logo_img' => 'vendor/adminlte/dist/assets/img/AdminLTELogo.png',
     'logo_img_class' => 'brand-image opacity-75 shadow',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs opacity-75',
-    'logo_img_alt' => 'Escudo de la Municipalidad Distrital de Mochumí',
+    'logo_img_alt' => 'Admin Logo',
 
     /*
     |--------------------------------------------------------------------------
@@ -133,7 +133,7 @@ return [
     */
 
     'preloader' => [
-        'enabled' => false,
+        'enabled' => true,
         'mode' => 'fullscreen',
         'img' => [
             'path' => 'vendor/adminlte/dist/assets/img/AdminLTELogo.png',
@@ -167,7 +167,7 @@ return [
     |
     */
 
-    'usermenu_enabled' => false,
+    'usermenu_enabled' => true,
     'usermenu_header' => false,
     'usermenu_header_class' => 'bg-primary',
     'usermenu_image' => false,
@@ -190,15 +190,15 @@ return [
     */
 
     'use_route_url' => false,
-    'dashboard_url' => '/',
-    'logout_url' => '/',
+    'dashboard_url' => 'home',
+    'logout_url' => 'logout',
 
     // The HTTP method spoofed on the logout form. Set it to 'GET' when your
     // logout route is not a POST one, or leave it as null to post the form.
 
     'logout_method' => null,
-    'login_url' => '/',
-    'register_url' => '/',
+    'login_url' => 'login',
+    'register_url' => 'register',
     'password_reset_url' => 'password/reset',
     'password_email_url' => 'password/email',
     'profile_url' => false,
@@ -400,7 +400,7 @@ return [
 
     'color_mode' => [
         'enabled' => true,
-        'default' => 'light',
+        'default' => 'auto',
         'remember' => true,
         'no_flash_script' => true,
 
@@ -537,9 +537,9 @@ return [
     'classes_content' => '',
     'classes_content_top_area' => '',
     'classes_content_bottom_area' => '',
-    'classes_sidebar' => 'text-bg-dark shadow-none',
+    'classes_sidebar' => 'bg-body-secondary shadow',
     'classes_sidebar_nav' => '',
-    'classes_topnav' => 'bg-white border-bottom',
+    'classes_topnav' => 'bg-body',
     'classes_topnav_nav' => 'navbar-expand',
     'classes_topnav_container' => 'container-fluid',
 
@@ -607,9 +607,9 @@ return [
     // 'animation_speed' is the duration, in milliseconds, of the submenu
     // animation (a value that is not a number falls back to 300).
 
-    'sidebar_nav_aria_label' => 'Navegación municipal',
+    'sidebar_nav_aria_label' => null,
     'sidebar_nav_compact' => false,
-    'sidebar_nav_indent' => true,
+    'sidebar_nav_indent' => false,
     'sidebar_nav_pills' => false,
     'sidebar_nav_accordion' => true,
     'sidebar_nav_animation_speed' => 300,
@@ -668,16 +668,7 @@ return [
     // The custom properties applied on the whole document. For example:
     // 'css_variables' => ['--bs-primary' => '#6f42c1'],
 
-    'css_variables' => [
-        '--bs-primary' => '#1c69d4',
-        '--bs-primary-rgb' => '28, 105, 212',
-        '--bs-body-bg' => '#f7f7f7',
-        '--bs-body-color' => '#262626',
-        '--bs-border-color' => '#e6e6e6',
-        '--bs-border-radius' => '0',
-        '--bs-border-radius-sm' => '0',
-        '--bs-border-radius-lg' => '0',
-    ],
+    'css_variables' => [],
 
     // The selector of the block above. Only ':root' and 'body' are accepted,
     // any other value falls back to ':root'.
@@ -777,24 +768,116 @@ return [
     */
 
     'menu' => [
-        ['type' => 'darkmode-widget', 'topnav_right' => true],
-        ['type' => 'fullscreen-widget', 'topnav_right' => true],
-        ['header' => 'INICIO'],
-        ['text' => 'Panel de control', 'url' => '#', 'icon' => 'bi bi-speedometer2', 'id' => 'nav-dashboard', 'data' => ['page' => 'dashboard']],
-        ['header' => 'GESTIÓN PATRIMONIAL'],
-        ['text' => 'Inventario de bienes', 'url' => '#', 'icon' => 'bi bi-box-seam', 'id' => 'nav-inventory', 'data' => ['page' => 'inventory']],
-        ['text' => 'Asignaciones y movimientos', 'url' => '#', 'icon' => 'bi bi-arrow-left-right', 'id' => 'nav-assignment', 'data' => ['page' => 'assignment', 'admin' => 'true']],
-        ['text' => 'Devoluciones', 'url' => '#', 'icon' => 'bi bi-box-arrow-in-down', 'id' => 'nav-returns', 'data' => ['page' => 'returns']],
-        ['text' => 'Importar fichas patrimoniales', 'url' => '#', 'icon' => 'bi bi-file-earmark-spreadsheet', 'id' => 'nav-import', 'data' => ['page' => 'import', 'admin' => 'true']],
-        ['header' => 'ORGANIZACIÓN MUNICIPAL'],
-        ['text' => 'Oficinas y unidades orgánicas', 'url' => '#', 'icon' => 'bi bi-diagram-3', 'id' => 'nav-offices', 'data' => ['page' => 'offices', 'admin' => 'true']],
-        ['text' => 'Usuarios y perfiles', 'url' => '#', 'icon' => 'bi bi-people', 'id' => 'usersNav', 'data' => ['page' => 'users', 'admin' => 'true']],
-        ['header' => 'CONSULTAS Y CONTROL'],
-        ['text' => 'Reportes patrimoniales', 'url' => '#', 'icon' => 'bi bi-file-earmark-bar-graph', 'id' => 'nav-report', 'data' => ['page' => 'report']],
-        ['text' => 'Auditoría e historial', 'url' => '#', 'icon' => 'bi bi-clock-history', 'id' => 'nav-activity', 'data' => ['page' => 'activity', 'admin' => 'true']],
-        ['header' => 'CUENTA'],
-        ['text' => 'Mi cuenta y seguridad', 'url' => '#', 'icon' => 'bi bi-person-gear', 'id' => 'nav-security', 'data' => ['page' => 'security']],
+        // Navbar items:
+        [
+            'type' => 'navbar-search',
+            'text' => 'search',
+            'topnav_right' => true,
+        ],
+        [
+            'type' => 'darkmode-widget',
+            'topnav_right' => true,
+        ],
+        [
+            'type' => 'fullscreen-widget',
+            'topnav_right' => true,
+        ],
+
+        // Sidebar items:
+        [
+            'type' => 'sidebar-menu-search',
+            'text' => 'search',
+        ],
+        [
+            'text' => 'blog',
+            'url' => 'admin/blog',
+            'can' => 'manage-blog',
+        ],
+        [
+            'text' => 'pages',
+            'url' => 'admin/pages',
+            'icon' => 'bi bi-file-earmark',
+            'label' => 4,
+            'label_color' => 'success',
+        ],
+        ['header' => 'account_settings'],
+        [
+            'text' => 'profile',
+            'url' => 'admin/settings',
+            'icon' => 'bi bi-person',
+        ],
+        [
+            'text' => 'change_password',
+            'url' => 'admin/settings',
+            'icon' => 'bi bi-lock',
+        ],
+        [
+            'text' => 'multilevel',
+            'icon' => 'bi bi-share',
+            'submenu' => [
+                [
+                    'text' => 'level_one',
+                    'url' => '#',
+                ],
+                [
+                    'text' => 'level_one',
+                    'url' => '#',
+                    'submenu' => [
+                        [
+                            'text' => 'level_two',
+                            'url' => '#',
+                        ],
+                        [
+                            'text' => 'level_two',
+                            'url' => '#',
+                            'submenu' => [
+                                [
+                                    'text' => 'level_three',
+                                    'url' => '#',
+                                ],
+                                [
+                                    'text' => 'level_three',
+                                    'url' => '#',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                [
+                    'text' => 'level_one',
+                    'url' => '#',
+                ],
+            ],
+        ],
+        ['header' => 'labels'],
+        [
+            'text' => 'important',
+            'icon_color' => 'danger',
+            'url' => '#',
+        ],
+        [
+            'text' => 'warning',
+            'icon_color' => 'warning',
+            'url' => '#',
+        ],
+        [
+            'text' => 'information',
+            'icon_color' => 'info',
+            'url' => '#',
+        ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Menu Filters
+    |--------------------------------------------------------------------------
+    |
+    | Here we can modify the menu filters of the admin panel.
+    |
+    | For detailed instructions you can look the menu filters section here:
+    | https://jeroennoten.github.io/Laravel-AdminLTE/sections/configuration/menu.html
+    |
+    */
 
     'filters' => [
         JeroenNoten\LaravelAdminLte\Menu\Filters\GateFilter::class,
