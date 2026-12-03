@@ -53,18 +53,56 @@ class UserManagementController extends Controller
             $before = null;
             $action = 'Creación';
         }
-        ActivityLogger::record($action, 'usuario', $id, $before ? (array) $before : null, $values);
+        // Nunca guardar hashes de contraseñas en el historial de auditoría.
+        $beforeAudit = $before ? (array) $before : null;
+        if ($beforeAudit !== null) {
+            unset($beforeAudit['password_hash']);
+        }
+        $afterAudit = $values;
+        unset($afterAudit['password_hash']);
+
+        ActivityLogger::record($action, 'usuario', $id, $beforeAudit, $afterAudit);
         return response()->json(['ok' => true]);
     }
     public function toggle(Request $request): JsonResponse
     {
         abort_unless($request->user()?->role === 'admin', 403, 'Acceso solo para administradores');
+
         $data = $request->validate(['id' => ['required', 'integer', 'exists:usuarios,id']]);
         $id = (int) $data['id'];
-        if ($id === (int) $request->user()->id) return response()->json(['error' => 'No puedes desactivar tu propia cuenta'], 422);
-        $before = DB::table('usuarios')->where('id', $id)->value('active');
-        DB::table('usuarios')->where('id', $id)->update(['active' => DB::raw('IF(active=1,0,1)')]);
-        ActivityLogger::record('Cambio de estado', 'usuario', $id, ['active' => $before]);
+
+        if ($id === (int) $request->user()->id) {
+            return response()->json(['error' => 'No puedes desactivar tu propia cuenta'], 422);
+        }
+
+        DB::transaction(function () use ($id): void {
+            // Bloquear los administradores activos evita que dos operaciones
+            // simultáneas dejen el sistema sin ninguna cuenta administradora.
+            $activeAdmins = DB::table('usuarios')
+                ->where('role', 'admin')
+                ->where('active', 1)
+                ->lockForUpdate()
+                ->get(['id']);
+
+            $target = DB::table('usuarios')->where('id', $id)->lockForUpdate()->first();
+            abort_if(!$target, 404, 'Usuario no encontrado');
+
+            if ($target->active && $target->role === 'admin' && $activeAdmins->count() <= 1) {
+                abort(422, 'No puedes desactivar al único administrador activo del sistema');
+            }
+
+            $nextState = !$target->active;
+            DB::table('usuarios')->where('id', $id)->update(['active' => $nextState]);
+
+            ActivityLogger::record(
+                'Cambio de estado',
+                'usuario',
+                $id,
+                ['active' => (bool) $target->active],
+                ['active' => $nextState]
+            );
+        });
+
         return response()->json(['ok' => true]);
     }
 }
