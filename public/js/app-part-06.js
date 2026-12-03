@@ -145,7 +145,7 @@ window.resolveRequest=id=>{
  modal.querySelector('#confirmReturnApproval').addEventListener('click',async()=>{
   const form=modal.querySelector('#resolveReturnForm');
   if(!form.reportValidity())return;
-  try{await api('return-request-close',{id,decision:'Aprobada',...Object.fromEntries(new FormData(form))});modal.close();await returnPage();await reload();toast('Devolución aprobada y bien liberado')}
+  try{await api('return-request-close',{id,decision:'Aprobada',...Object.fromEntries(new FormData(form))});modal.close();await reload();toast('Devolución aprobada y bien liberado')}
   catch(error){toast(error.message)}
  });
 };
