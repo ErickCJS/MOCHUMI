@@ -293,7 +293,7 @@ class InventoryWorkflowTest extends TestCase
             ->andReturn(0);
         Artisan::shouldReceive('output')->once()->andReturn('');
 
-        $this->seed(\Database\Seeders\InitialInventorySeeder::class);
+        (new \Database\Seeders\InitialInventorySeeder())->run();
     }
 
 
