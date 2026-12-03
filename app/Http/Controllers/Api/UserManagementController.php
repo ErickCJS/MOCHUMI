@@ -37,7 +37,7 @@ class UserManagementController extends Controller
         $values = [
             'username' => strtolower(trim($data['username'])), 'full_name' => trim($data['full_name']),
             'dni' => trim((string) ($data['dni'] ?? '')), 'email' => trim((string) ($data['email'] ?? '')),
-            'office_id' => $data['office_id'] ?: null, 'role' => $data['role'],
+            'office_id' => !empty($data['office_id']) ? (int) $data['office_id'] : null, 'role' => $data['role'],
         ];
         if ($id) {
             $before = DB::table('usuarios')->where('id', $id)->first();
