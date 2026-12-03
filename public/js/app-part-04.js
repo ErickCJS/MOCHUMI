@@ -4,14 +4,9 @@ function clearReportFilters(){['reportOffice','reportPerson','reportState','repo
 function applyReport(){let office=$('reportOffice')?.value||'',person=$('reportPerson')?.value||'',state=$('reportState')?.value||'',sit=$('reportSituation')?.value||'';let rows=assets.filter(a=>(!office||a.office===office)&&(!person||a.responsible===person)&&(!state||a.state===state)&&(!sit||(sit==='-'?!a.situation:a.situation===sit)));$('reportTable').innerHTML=formalTable(rows);let people=[...new Set(rows.map(a=>a.responsible).filter(Boolean))],organs=[...new Set(rows.map(a=>a.organ).filter(Boolean))];$('rPerson').textContent=person||(people.length===1?people[0]:(people.length?'Varios responsables':'Todos'));$('rOrgan').textContent=office?(rows[0]?.organ||office):(organs.length===1?organs[0]:(organs.length?'Varias unidades':'Todas las oficinas'));$('rLocation').textContent=office?(rows[0]?.location||'—'):(rows.length?'Varias ubicaciones':'\u2014');$('rAddress').textContent=office?(rows[0]?.address||'—'):(rows.length?'Varias direcciones':'\u2014')}
 function render(){if(!me)return;window.destroyMochumiTables?.();let labels={dashboard:'Panel de control',inventory:'Inventario de bienes',assignment:'Asignaciones y movimientos',returns:'Devoluciones',offices:'Oficinas y unidades orgánicas',import:'Importar fichas patrimoniales',users:'Usuarios y perfiles',report:'Reportes patrimoniales',activity:'Auditoría e historial',security:'Mi cuenta y seguridad'};$('crumb').textContent=labels[page]||'Panel de control';if(!admin()&&['offices','import','users','activity','assignment'].includes(page))page='dashboard';if(page==='dashboard')$('page').innerHTML=dashboard();if(page==='inventory'){$('page').innerHTML=inventory();$('assetSearch').oninput=e=>{inventoryFilters.q=e.target.value;refreshInventory()};[['assetOffice','office'],['assetBrand','brand'],['assetState','state'],['assetSituation','situation']].forEach(([id,k])=>$(id).onchange=e=>{inventoryFilters[k]=e.target.value;refreshInventory()})}if(page==='report'){$('page').innerHTML=report();['reportOffice','reportPerson','reportState','reportSituation'].forEach(id=>$(id).onchange=applyReport);applyReport()}if(page==='assignment')assignmentPage();if(page==='returns')returnPage();if(page==='offices')officePage();if(page==='users')userPage();if(page==='import')importPage();if(page==='activity')activityPage();if(page==='security')securityPage()}
 function refreshInventory(){
- const table=window.inventoryDataTable;if(!table)return;
- table.search(inventoryFilters.q||'');
- table.column(3).search(inventoryFilters.office||'');
- table.column(2).search(inventoryFilters.brand||'');
- table.column(4).search(inventoryFilters.state||'');
- const situation=inventoryFilters.situation==='U'?'En uso':inventoryFilters.situation==='D'?'Devuelto':inventoryFilters.situation==='-'?'En almacén':'';
- table.column(5).search(situation).draw();
- const info=table.page.info();setText('inventoryCount',info.recordsDisplay+' '+(info.recordsDisplay===1?'bien':'bienes'));
+ const table=window.inventoryDataTable;
+ if(!table)return;
+ table.search(inventoryFilters.q||'').draw();
 }
 window.refreshMochumiInventory=refreshInventory;
 function formField(key,label,value='',type='text',required=false){return `<div class="field ${['obs','address'].includes(key)?'span2':''}"><label>${label}${required?' *':''}</label>${type==='textarea'?`<textarea name="${key}">${esc(value)}</textarea>`:`<input name="${key}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</div>`}
