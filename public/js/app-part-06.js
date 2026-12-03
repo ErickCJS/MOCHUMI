@@ -22,7 +22,7 @@ window.confirmMochumiLogout=function(){
 function initMochumiTables(root=document){
  const jq=window.jQuery;if(!jq||!jq.fn||!jq.fn.DataTable||!root.querySelectorAll)return;
  root.querySelectorAll('table:not(.official-table):not(.dataTable)').forEach(table=>{
-  if(table.closest('.inventory-panel')||table.closest('.dt-container')||table.dataset.dtReady==='1')return;
+  if(table.closest('.dt-container')||table.dataset.dtReady==='1')return;
   const cells=table.tHead&&table.tHead.rows[0]?table.tHead.rows[0].cells:null,last=cells&&cells.length?cells[cells.length-1]:null,actionColumn=!!(last&&(!last.textContent.trim()||/acciones/i.test(last.textContent))),isInventory=!!table.closest('.inventory-panel');
   try{
    table.dataset.dtReady='1';
