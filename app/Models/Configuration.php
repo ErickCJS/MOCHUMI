@@ -3,7 +3,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 class Configuration extends Model
 {
-    protected $table = 'configurations';
+    protected $table = 'configuraciones';
     protected $primaryKey = 'config_key';
     public $incrementing = false;
     protected $keyType = 'string';

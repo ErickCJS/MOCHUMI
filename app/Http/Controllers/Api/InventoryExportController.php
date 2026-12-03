@@ -18,7 +18,7 @@ class InventoryExportController extends Controller
 {
     private function rows(Request $request): array
     {
-        $query = DB::table('assets')->where('active', 1);
+        $query = DB::table('bienes')->where('active', 1);
         if ($request->user()->role !== 'admin') $query->where('office', $request->user()->office?->name ?? '');
         foreach (['office', 'responsible', 'state'] as $key) {
             if ($request->filled($key)) $query->where($key, $request->query($key));

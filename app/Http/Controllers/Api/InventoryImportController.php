@@ -25,7 +25,7 @@ class InventoryImportController extends Controller
             if (!$office) $office = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
             $last = $sheet->getHighestDataRow();
             $preview = [];
-            $known = array_fill_keys(DB::table('assets')->pluck('code')->all(), true);
+            $known = array_fill_keys(DB::table('bienes')->pluck('code')->all(), true);
             $within = [];
             $invalid = 0;
             $duplicates = 0;
@@ -84,18 +84,18 @@ class InventoryImportController extends Controller
         $imported = 0;
         $rejected = 0;
         DB::transaction(function () use ($request, $batch, &$imported, &$rejected): void {
-            DB::table('offices')->updateOrInsert(['name' => $batch['office']], [
+            DB::table('oficinas')->updateOrInsert(['name' => $batch['office']], [
                 'organ' => $batch['organ'], 'location' => $batch['office'], 'address' => $batch['address'], 'manager' => $batch['responsible'],
             ]);
-            $officeId = DB::table('offices')->where('name', $batch['office'])->value('id');
-            if ($batch['responsible']) DB::table('responsibles')->insertOrIgnore([
+            $officeId = DB::table('oficinas')->where('name', $batch['office'])->value('id');
+            if ($batch['responsible']) DB::table('responsables')->insertOrIgnore([
                 'full_name' => $batch['responsible'], 'office_id' => $officeId, 'dni' => '', 'email' => '', 'phone' => '', 'active' => 1, 'created_at' => now(),
             ]);
             foreach ($batch['rows'] as $row) {
                 if ($row['duplicate']) { $rejected++; continue; }
                 $rawState = strtoupper($row['state']);
                 $state = in_array($rawState, ['BUENO', 'B', 'NUEVO', 'N'], true) ? 'Bueno' : (in_array($rawState, ['MALO', 'M', 'RAEE', 'CHATARRA'], true) ? 'Malo' : 'Regular');
-                $inserted = DB::table('assets')->insertOrIgnore([
+                $inserted = DB::table('bienes')->insertOrIgnore([
                     'code' => $row['code'], 'internal_code' => $row['internal_code'], 'name' => $row['name'],
                     'office' => $batch['office'], 'responsible' => $batch['responsible'], 'organ' => $batch['organ'],
                     'location' => $batch['office'], 'address' => $batch['address'], 'brand' => $row['brand'],

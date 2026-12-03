@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppScriptController;
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AssetController;
 use App\Http\Controllers\Api\AuthController;
@@ -12,15 +13,16 @@ use App\Http\Controllers\Api\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app')->name('home');
+Route::get('/assets/mochumi-app.js', AppScriptController::class)->name('mochumi.app.js');
 
-Route::prefix('api')->middleware('throttle:120,1')->group(function () {
+Route::prefix('api')->middleware('throttle:120,1')->group(function (): void {
     Route::get('/me', [AuthController::class, 'me'])->name('api.me');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('api.login');
     Route::get('/offices/public', [AuthController::class, 'publicOffices'])->name('api.offices.public');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('api.register');
 });
 
-Route::prefix('api')->middleware(['auth', 'throttle:120,1'])->group(function () {
+Route::prefix('api')->middleware(['auth', 'throttle:120,1'])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::post('/account/password', [AuthController::class, 'changePassword'])->name('api.account.password');
     Route::get('/assets', [AssetController::class, 'index'])->name('api.assets.index');
@@ -42,7 +44,7 @@ Route::prefix('api')->middleware(['auth', 'throttle:120,1'])->group(function () 
     Route::get('/activity', [ActivityController::class, 'index'])->name('api.activity.index');
 });
 
-Route::middleware('auth')->prefix('exports')->group(function () {
+Route::middleware('auth')->prefix('exports')->group(function (): void {
     Route::get('/excel', [InventoryExportController::class, 'excel'])->name('exports.excel');
     Route::get('/pdf', [InventoryExportController::class, 'pdf'])->name('exports.pdf');
 });

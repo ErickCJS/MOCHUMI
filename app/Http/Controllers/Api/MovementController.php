@@ -15,7 +15,7 @@ class MovementController extends Controller
             'asset_id' => ['required', 'integer'], 'movement_type' => ['required', Rule::in(['Asignación', 'Devolución'])],
             'movement_date' => ['nullable', 'date'], 'return_state' => ['nullable', Rule::in(['Bueno', 'Regular', 'Malo'])],
         ]);
-        $asset = DB::table('assets')->where('id', $data['asset_id'])->where('active', 1)->first();
+        $asset = DB::table('bienes')->where('id', $data['asset_id'])->where('active', 1)->first();
         abort_if(!$asset, 404, 'Bien no encontrado');
         $type = $data['movement_type'];
         $recipient = trim((string) $request->input('recipient', ''));
@@ -32,7 +32,7 @@ class MovementController extends Controller
             ? ['responsible' => $recipient, 'office' => $office, 'organ' => $organ, 'location' => $location, 'address' => $address, 'situation' => 'U']
             : ['responsible' => '', 'office' => '', 'organ' => '', 'location' => '', 'address' => '', 'situation' => 'D', 'state' => $returnState];
         DB::transaction(function () use ($asset, $type, $recipient, $office, $organ, $location, $address, $returnState, $receivedBy, $request, $after): void {
-            DB::table('asset_movements')->insert([
+            DB::table('movimientos_bienes')->insert([
                 'asset_id' => $asset->id, 'movement_type' => $type, 'recipient' => $recipient, 'office' => $office,
                 'organ' => $organ, 'location' => $location, 'address' => $address,
                 'movement_date' => $request->input('movement_date') ?: today()->toDateString(),
@@ -41,13 +41,13 @@ class MovementController extends Controller
                 'after_data' => json_encode($after, JSON_UNESCAPED_UNICODE), 'created_by' => $request->user()->id, 'created_at' => now(),
             ]);
             if ($type === 'Asignación') {
-                DB::table('assets')->where('id', $asset->id)->update([
+                DB::table('bienes')->where('id', $asset->id)->update([
                     'responsible' => $recipient, 'office' => $office, 'organ' => $organ, 'location' => $location,
                     'address' => $address, 'assigned_on' => $request->input('movement_date') ?: today()->toDateString(),
                     'situation' => 'U', 'updated_at' => now(),
                 ]);
             } else {
-                DB::table('assets')->where('id', $asset->id)->update([
+                DB::table('bienes')->where('id', $asset->id)->update([
                     'responsible' => '', 'office' => '', 'organ' => '', 'location' => '', 'address' => '',
                     'assigned_on' => null, 'situation' => 'D', 'state' => $returnState, 'updated_at' => now(),
                 ]);

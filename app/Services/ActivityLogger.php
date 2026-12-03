@@ -6,7 +6,7 @@ class ActivityLogger
 {
     public static function record(string $action, string $entity, ?int $id = null, mixed $before = null, mixed $after = null): void
     {
-        DB::table('activity_log')->insert([
+        DB::table('registro_actividades')->insert([
             'user_id' => Auth::id(),
             'action' => $action,
             'entity' => $entity,

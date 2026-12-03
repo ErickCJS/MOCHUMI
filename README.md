@@ -1,78 +1,75 @@
-# Inventario Patrimonial — Municipalidad Distrital de Mochumí
+# Sistema de Gestión Patrimonial — Municipalidad Distrital de Mochumí
 
-Aplicación migrada a **Laravel 12**, tomando como referencia la organización por carpetas, rutas, controladores, modelos y migraciones del proyecto `project-topicos`. Se conserva la interfaz del sistema y se reorganiza la lógica PHP en controladores Laravel.
+Aplicación municipal construida con Laravel 12, AdminLTE 4 y Bootstrap 5.3. La interfaz organiza las funciones por áreas municipales y toma como referencia el material institucional compartido: azul institucional, fondos blancos y grises, navegación azul marino, líneas finas y componentes rectangulares. Se incorpora el escudo de la Municipalidad Distrital de Mochumí.
+
+## Módulos
+
+- Panel de control e indicadores del inventario.
+- Gestión patrimonial: bienes, asignaciones, movimientos, devoluciones e importación de fichas.
+- Organización municipal: oficinas y unidades orgánicas, responsables, usuarios y perfiles.
+- Consultas y control: reportes, exportaciones e historial de auditoría.
+- Cuenta: seguridad y cambio de contraseña.
 
 ## Requisitos
 
-- PHP 8.2 o superior.
-- Composer 2.
-- MySQL 8 / MariaDB.
-- Extensiones PHP: `pdo_mysql`, `mbstring`, `fileinfo`, `zip`, `gd`, `xml` y `curl`.
+PHP 8.2 o superior, Composer 2, MySQL 8 o MariaDB compatible, Node.js 20 o superior y npm.
 
-## Instalación local con Laragon
+## Instalación
 
-1. Coloca el proyecto en `C:\laragon\www\mochumi`.
-2. Crea una base de datos llamada `inventario_mochumi` con cotejamiento `utf8mb4_unicode_ci`.
-3. Copia `.env.example` a `.env` y ajusta las credenciales MySQL.
-4. Ejecuta desde la carpeta del proyecto:
+1. Crea una base de datos vacía llamada `inventario_mochumi` con cotejamiento `utf8mb4_unicode_ci`.
+2. Copia `.env.example` a `.env` y configura las credenciales de tu servidor MySQL.
+3. Define `MOCHUMI_ADMIN_PASSWORD` con una contraseña propia y segura de al menos 12 caracteres.
+4. Ejecuta:
 
-   ```bash
-   composer install
-   php artisan key:generate
-   php artisan migrate
-   php artisan db:seed
-   php artisan serve
-   ```
+```bash
+composer install
+php artisan key:generate
+npm install
+php artisan adminlte:install --only=vendor_assets
+php artisan migrate --seed
+php artisan serve
+```
 
-5. Abre `http://127.0.0.1:8000`.
+Abre `http://127.0.0.1:8000`. El usuario inicial es `admin`; la contraseña es el valor que configuraste en `MOCHUMI_ADMIN_PASSWORD`. No se publica una contraseña predeterminada.
 
-## Acceso inicial
+## Migraciones independientes en español
 
-La semilla crea estas cuentas solo cuando la tabla de usuarios está vacía:
+Cada tabla se crea desde su propio archivo de migración, en orden para respetar las claves foráneas:
 
-| Perfil | Usuario | Contraseña inicial |
-|---|---|---|
-| Administrador | `admin` | `mochumi2025` |
-| Usuario | `usuario` | `mochumi2025` |
+1. `crear_tabla_oficinas`
+2. `crear_tabla_usuarios`
+3. `crear_tabla_bienes`
+4. `crear_tabla_responsables`
+5. `crear_tabla_movimientos_bienes`
+6. `crear_tabla_registro_actividades`
+7. `crear_tabla_solicitudes_devolucion`
+8. `crear_tabla_configuraciones`
 
-Cambia la contraseña inicial desde **Mi cuenta**. Asigna una oficina a las cuentas de usuario para limitar su consulta de inventario.
+Las tablas físicas son `oficinas`, `usuarios`, `bienes`, `responsables`, `movimientos_bienes`, `registro_actividades`, `solicitudes_devolucion` y `configuraciones`. Los modelos, consultas, validaciones y el registro de auditoría se vinculan a esos nombres. Se mantienen los nombres de campos heredados para no romper los formularios, reportes y plantillas Excel existentes.
+
+## Importación de datos patrimoniales originales
+
+El directorio `database/imports/chunks_es/` contiene nueve archivos SQL comprimidos. En conjunto incluyen 47 oficinas, 47 responsables y 1,354 bienes patrimoniales. El seeder ejecuta el comando `inventory:import-initial`, que procesa los fragmentos dentro de una transacción.
+
+También puedes ejecutarlo manualmente:
+
+```bash
+php artisan inventory:import-initial
+```
+
+El comando no vuelve a cargar el inventario si ya existen bienes. Usa `--force` para reintentar las sentencias `INSERT IGNORE` sin duplicar los códigos existentes.
 
 ## Estructura principal
 
-- `app/Http/Controllers/Api`: controladores por módulo.
-- `app/Models`: modelos Eloquent.
-- `app/Services`: servicios compartidos y auditoría.
-- `bootstrap`, `config`: arranque y configuración de Laravel.
-- `database/migrations`, `database/seeders`: esquema y usuarios iniciales.
-- `resources/views`: vistas Blade.
-- `public/js/app-part-*.js`: JavaScript del panel, separado en módulos.
-- `routes`: rutas web y API.
+- `app/Http/Controllers/Api`: autenticación y operaciones de bienes, movimientos, devoluciones, oficinas, usuarios, auditoría e importación/exportación.
+- `app/Models`: modelos Eloquent vinculados a las tablas españolas.
+- `app/Services`: registro de auditoría.
+- `database/migrations`: una migración independiente por tabla.
+- `database/seeders` y `app/Console/Commands`: usuario inicial e importación patrimonial.
+- `config/adminlte.php`: identidad municipal, menú y apariencia del panel.
+- `public/css/municipal-theme.css`: tema visual municipal.
+- `resources/js/mochumi-app.js.gz`: interfaz original comprimida, servida por un controlador Laravel.
 
-## Módulos migrados
+## Estado de validación
 
-- Dashboard e indicadores de inventario.
-- Inventario, filtros, búsqueda, alta, edición y baja lógica.
-- Asignaciones, devoluciones e historial de movimientos.
-- Solicitudes de devolución y su aprobación administrativa.
-- Oficinas y unidades orgánicas.
-- Administración de usuarios, activación y perfiles.
-- Importación XLSX con vista previa y detección de duplicados.
-- Reportes PDF y Excel.
-- Historial de operaciones y cambio de contraseña.
-
-## Estado de los datos
-
-El repositorio contiene la migración del esquema y el seeder de usuarios iniciales. **La carga de los registros patrimoniales originales del SQL heredado todavía no está incorporada a este commit.** Por ello, después de migrar la base de datos el inventario comienza vacío hasta importar la información patrimonial.
-
-## Verificación pendiente
-
-El código se publicó en GitHub, pero falta ejecutar `composer install`, migraciones y pruebas funcionales contra MySQL en un entorno local. No se considera todavía una puesta en producción verificada.
-
-## Comandos útiles
-
-```bash
-php artisan route:list
-php artisan migrate:status
-php artisan test
-composer dump-autoload
-```
+Se comprobó la sintaxis de 56 archivos PHP y la sintaxis del JavaScript comprimido después de descomprimirlo. También se verificaron los nueve fragmentos SQL y sus recuentos de inserciones. No se ejecutaron todavía Composer, las migraciones contra MySQL ni pruebas funcionales integradas; deben ejecutarse en el entorno destino antes de poner el sistema en producción.

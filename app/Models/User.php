@@ -4,7 +4,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class User extends Authenticatable
 {
-    protected $table = 'users';
+    protected $table = 'usuarios';
     public $timestamps = false;
     protected $fillable = ['username', 'full_name', 'dni', 'email', 'office_id', 'password_hash', 'role', 'active'];
     protected $hidden = ['password_hash'];

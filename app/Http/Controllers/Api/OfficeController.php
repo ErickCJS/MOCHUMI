@@ -10,7 +10,7 @@ class OfficeController extends Controller
     public function index(Request $request): JsonResponse
     {
         abort_unless($request->user()?->role === 'admin', 403, 'Acceso solo para administradores');
-        return response()->json(['offices' => DB::table('offices')->orderBy('name')->get()]);
+        return response()->json(['offices' => DB::table('oficinas')->orderBy('name')->get()]);
     }
     public function store(Request $request): JsonResponse
     {
@@ -27,12 +27,12 @@ class OfficeController extends Controller
         $id = (int) $request->input('id', 0);
         try {
             if ($id) {
-                $before = DB::table('offices')->where('id', $id)->first();
+                $before = DB::table('oficinas')->where('id', $id)->first();
                 abort_if(!$before, 404, 'Oficina no encontrada');
-                DB::table('offices')->where('id', $id)->update($values);
+                DB::table('oficinas')->where('id', $id)->update($values);
             } else {
                 $before = null;
-                $id = DB::table('offices')->insertGetId($values + ['active' => 1, 'created_at' => now()]);
+                $id = DB::table('oficinas')->insertGetId($values + ['active' => 1, 'created_at' => now()]);
             }
         } catch (\Illuminate\Database\QueryException $exception) {
             if (($exception->errorInfo[1] ?? null) === 1062) return response()->json(['error' => 'Ya existe una oficina con ese nombre'], 409);
@@ -44,8 +44,8 @@ class OfficeController extends Controller
     public function toggle(Request $request): JsonResponse
     {
         abort_unless($request->user()?->role === 'admin', 403, 'Acceso solo para administradores');
-        $data = $request->validate(['id' => ['required', 'integer', 'exists:offices,id']]);
-        DB::table('offices')->where('id', $data['id'])->update(['active' => DB::raw('IF(active=1,0,1)')]);
+        $data = $request->validate(['id' => ['required', 'integer', 'exists:oficinas,id']]);
+        DB::table('oficinas')->where('id', $data['id'])->update(['active' => DB::raw('IF(active=1,0,1)')]);
         ActivityLogger::record('Cambio de estado', 'oficina', (int) $data['id']);
         return response()->json(['ok' => true]);
     }

@@ -12,7 +12,7 @@ class UserManagementController extends Controller
     public function index(Request $request): JsonResponse
     {
         abort_unless($request->user()?->role === 'admin', 403, 'Acceso solo para administradores');
-        $users = DB::table('users as u')->leftJoin('offices as o', 'o.id', '=', 'u.office_id')
+        $users = DB::table('usuarios as u')->leftJoin('oficinas as o', 'o.id', '=', 'u.office_id')
             ->orderBy('u.id')->get(['u.id', 'u.username', 'u.full_name', 'u.dni', 'u.email', 'u.office_id', 'u.role', 'u.active', 'u.created_at', 'o.name as office_name']);
         return response()->json(['users' => $users]);
     }
@@ -24,7 +24,7 @@ class UserManagementController extends Controller
             'full_name' => ['required', 'string', 'max:150'],
             'username' => ['required', 'regex:/^[a-z0-9._-]{3,60}$/', Rule::unique('users', 'username')->ignore($id ?: null)],
             'dni' => ['nullable', 'regex:/^\d{8}$/'], 'email' => ['nullable', 'email', 'max:150'],
-            'office_id' => ['nullable', 'integer', 'exists:offices,id'], 'role' => ['required', Rule::in(['admin', 'usuario'])],
+            'office_id' => ['nullable', 'integer', 'exists:oficinas,id'], 'role' => ['required', Rule::in(['admin', 'usuario'])],
             'password' => [$id ? 'nullable' : 'required', 'string', 'min:8'],
         ], [
             'full_name.required' => 'Nombre y usuario válido son obligatorios',
@@ -40,16 +40,16 @@ class UserManagementController extends Controller
             'office_id' => $data['office_id'] ?: null, 'role' => $data['role'],
         ];
         if ($id) {
-            $before = DB::table('users')->where('id', $id)->first();
+            $before = DB::table('usuarios')->where('id', $id)->first();
             abort_if(!$before, 404, 'Usuario no encontrado');
             if (!empty($data['password'])) $values['password_hash'] = Hash::make($data['password']);
-            DB::table('users')->where('id', $id)->update($values);
+            DB::table('usuarios')->where('id', $id)->update($values);
             $action = 'Edición';
         } else {
             $values['password_hash'] = Hash::make($data['password']);
             $values['active'] = true;
             $values['created_at'] = now();
-            $id = DB::table('users')->insertGetId($values);
+            $id = DB::table('usuarios')->insertGetId($values);
             $before = null;
             $action = 'Creación';
         }
@@ -59,11 +59,11 @@ class UserManagementController extends Controller
     public function toggle(Request $request): JsonResponse
     {
         abort_unless($request->user()?->role === 'admin', 403, 'Acceso solo para administradores');
-        $data = $request->validate(['id' => ['required', 'integer', 'exists:users,id']]);
+        $data = $request->validate(['id' => ['required', 'integer', 'exists:usuarios,id']]);
         $id = (int) $data['id'];
         if ($id === (int) $request->user()->id) return response()->json(['error' => 'No puedes desactivar tu propia cuenta'], 422);
-        $before = DB::table('users')->where('id', $id)->value('active');
-        DB::table('users')->where('id', $id)->update(['active' => DB::raw('IF(active=1,0,1)')]);
+        $before = DB::table('usuarios')->where('id', $id)->value('active');
+        DB::table('usuarios')->where('id', $id)->update(['active' => DB::raw('IF(active=1,0,1)')]);
         ActivityLogger::record('Cambio de estado', 'usuario', $id, ['active' => $before]);
         return response()->json(['ok' => true]);
     }

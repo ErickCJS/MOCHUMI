@@ -47,8 +47,8 @@ class AuthController extends Controller
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:100'], 'last_name' => ['required', 'string', 'max:100'],
             'dni' => ['required', 'regex:/^\d{8}$/'], 'email' => ['required', 'email', 'max:150'],
-            'username' => ['required', 'regex:/^[a-z0-9._-]{3,60}$/', 'unique:users,username'],
-            'password' => ['required', 'string', 'min:8'], 'office_id' => ['required', 'integer', 'exists:offices,id'],
+            'username' => ['required', 'regex:/^[a-z0-9._-]{3,60}$/', 'unique:usuarios,username'],
+            'password' => ['required', 'string', 'min:8'], 'office_id' => ['required', 'integer', 'exists:oficinas,id'],
         ], ['username.unique' => 'Ese nombre de usuario ya está registrado', 'dni.regex' => 'El DNI debe tener 8 dígitos', 'password.min' => 'La contraseña debe tener al menos 8 caracteres']);
         User::create([
             'username' => strtolower(trim($data['username'])), 'full_name' => trim($data['first_name'].' '.$data['last_name']),
