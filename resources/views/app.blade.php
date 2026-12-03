@@ -127,29 +127,9 @@
     const muniNav = document.querySelector('.app-sidebar .nav-sidebar');
     if (muniNav) muniNav.id = 'adminNav';
 </script>
-<script src="{{ route('mochumi.app.js') }}?v=3.5.0"></script>
+<script src="{{ route('mochumi.app.js') }}?v=3.6.0"></script>
 <script>
-    (() => {
-        // Mantener el idioma visible de toda la interfaz en español.
-        document.documentElement.lang = 'es';
-
-        const traducirPanel = (root) => {
-            if (!root) return;
-            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-            let node;
-            while ((node = walker.nextNode())) {
-                node.nodeValue = node.nodeValue.replaceAll('Dashboard', 'Panel de control');
-            }
-        };
-
-        const panel = document.getElementById('app');
-        traducirPanel(panel);
-
-        if (panel && 'MutationObserver' in window) {
-            new MutationObserver(() => traducirPanel(panel))
-                .observe(panel, { childList: true, subtree: true, characterData: true });
-        }
-    })();
+    document.documentElement.lang = 'es';
 </script>
 <script>
     (() => {
