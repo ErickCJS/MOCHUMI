@@ -70,11 +70,6 @@
 </div>
 
 <div id="app" class="{{ request()->routeIs('main') ? '' : 'd-none' }}">
-    <div class="d-flex justify-content-end mb-3">
-        <button id="logout" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
-        </button>
-    </div>
     <div id="page" aria-live="polite"></div>
 </div>
 
@@ -116,7 +111,7 @@
 @stop
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=3.0.0">
+<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=4.0.0">
 @stop
 
 @section('js')
@@ -127,7 +122,7 @@
     const muniNav = document.querySelector('.app-sidebar .nav-sidebar');
     if (muniNav) muniNav.id = 'adminNav';
 </script>
-<script src="{{ route('mochumi.app.js') }}?v=3.6.0"></script>
+<script src="{{ route('mochumi.app.js') }}?v=4.0.0"></script>
 <script>
     document.documentElement.lang = 'es';
 </script>
