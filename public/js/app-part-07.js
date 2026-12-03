@@ -26,16 +26,25 @@ window.downloadExcel=()=>location.href=exportUrl('export_excel');window.download
 function addRegistration(){let b=document.createElement('button');b.type='button';b.className='btn soft';b.style.marginTop='12px';b.textContent='Solicitar una cuenta';$('loginForm').appendChild(b);b.onclick=async()=>{let list=(await api('public-offices')).offices;let modal=simpleModal('Solicitar acceso al sistema',`<form id="registerForm" class="modalgrid">${formField('first_name','Nombres','','text',true)}${formField('last_name','Apellidos','','text',true)}${formField('dni','DNI (8 dígitos)','','text',true)}${formField('email','Correo electrónico','','email',true)}${formField('username','Usuario','','text',true)}${formField('password','Contraseña (mínimo 8 caracteres)','','password',true)}<div class="field"><label>Oficina</label><select name="office_id" required><option value="">Seleccionar</option>${list.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div></form>`,`<button class="btn primary" id="sendRequest">Enviar solicitud</button>`);modal.querySelector('#sendRequest').onclick=async()=>{let form=modal.querySelector('#registerForm');if(!form.reportValidity())return;try{await api('register',Object.fromEntries(new FormData(form)));modal.remove();toast('Solicitud enviada; el administrador debe aprobarla')}catch(e){toast(e.message)}}}}
 function init(){
  const today=$('today');
- if(today)today.textContent=new Intl.DateTimeFormat('es-PE',{dateStyle:'long'}).format(new Date());
+ const updateClock=()=>{
+  if(!today)return;
+  const now=new Date();
+  const date=new Intl.DateTimeFormat('es-PE',{dateStyle:'full'}).format(now);
+  const time=new Intl.DateTimeFormat('es-PE',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+  today.textContent=`${date} · ${time}`;
+  today.dateTime=now.toISOString();
+ };
+ updateClock();
+ window.setInterval(updateClock,1000);
 
- // Delegación global: la navegación sigue respondiendo aunque AdminLTE
- // termine de insertar o reconstruir sus enlaces después de cargar el script.
+ // Un solo manejador en captura evita que AdminLTE duplique o anule los clics.
  document.addEventListener('click',event=>{
   const link=event.target.closest('.app-sidebar [data-page]');
   if(!link)return;
   event.preventDefault();
-  setPage(link.dataset.page);
- });
+  event.stopPropagation();
+  window.setPage(link.dataset.page);
+ },true);
 
  window.addEventListener('hashchange',()=>{
   const name=window.location.hash.replace(/^#/,'');

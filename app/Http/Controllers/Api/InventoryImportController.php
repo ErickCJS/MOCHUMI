@@ -12,9 +12,11 @@ class InventoryImportController extends Controller
     public function preview(Request $request): JsonResponse
     {
         abort_unless($request->user()?->role === 'admin', 403, 'Acceso solo para administradores');
-        $request->validate(['workbook' => ['required', 'file', 'mimes:xlsx', 'max:12288']]);
+        $request->validate(['workbook' => ['required', 'file', 'mimes:xlsx,xls', 'max:12288']]);
         $file = $request->file('workbook');
-        if (!$file || strtolower($file->getClientOriginalExtension()) !== 'xlsx') return response()->json(['error' => 'Carga el archivo en formato .xlsx'], 422);
+        if (!$file || !in_array(strtolower($file->getClientOriginalExtension()), ['xlsx', 'xls'], true)) {
+            return response()->json(['error' => 'Carga el archivo en formato .xlsx o .xls'], 422);
+        }
         try {
             $book = IOFactory::load($file->getRealPath());
             $sheet = $book->getActiveSheet();
@@ -36,7 +38,10 @@ class InventoryImportController extends Controller
                 if (!$name) { $invalid++; continue; }
                 $rawCode = trim((string) $sheet->getCell('B'.$row)->getFormattedValue());
                 $code = $rawCode;
-                if (!preg_match('/^\d+$/', $code)) {
+                // Los códigos patrimoniales pueden contener letras, guiones y
+                // otros identificadores institucionales; solo se genera uno
+                // cuando la celda viene realmente vacía.
+                if ($code === '') {
                     $ascii = @iconv('UTF-8', 'ASCII//TRANSLIT', $office) ?: $office;
                     $safe = strtoupper(substr((string) preg_replace('/[^A-Za-z0-9]+/', '-', $ascii), 0, 28));
                     $code = 'SIN-CODIGO-'.$safe.'-'.$row;

@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Asset;
+use App\Models\Office;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Tests\TestCase;
+
+class InventoryWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+    private Office $office;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->office = Office::create(['name' => 'Oficina de pruebas', 'active' => true]);
+        $this->admin = User::create([
+            'username' => 'admin-test',
+            'full_name' => 'Administrador de pruebas',
+            'password_hash' => Hash::make('password-de-prueba'),
+            'role' => 'admin',
+            'active' => true,
+        ]);
+    }
+
+    public function test_administrator_can_manage_an_asset_and_export_inventory(): void
+    {
+        $this->actingAs($this->admin)
+            ->postJson('/api/assets', [
+                'code' => 'TEST-001',
+                'name' => 'Equipo de prueba',
+                'state' => 'Bueno',
+            ])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+
+        $asset = Asset::where('code', 'TEST-001')->firstOrFail();
+
+        $this->postJson('/api/assets/movements', [
+            'asset_id' => $asset->id,
+            'movement_type' => 'Asignación',
+            'recipient' => 'Responsable de pruebas',
+            'office' => $this->office->name,
+            'movement_date' => '2026-12-02',
+        ])->assertOk();
+
+        $this->getJson('/api/assets')->assertOk()->assertJsonCount(1, 'assets');
+        $this->getJson('/api/assets/history?id='.$asset->id)->assertOk()->assertJsonCount(1, 'movements');
+        $this->get('/exports/excel')->assertOk();
+        $this->get('/exports/pdf')->assertOk();
+        $this->getJson('/api/activity')->assertOk()->assertJsonPath('events.0.entity', 'bien');
+    }
+
+    public function test_user_can_request_and_administrator_can_close_a_return(): void
+    {
+        $asset = Asset::create([
+            'code' => 'TEST-RETURN-001',
+            'name' => 'Bien asignado de prueba',
+            'office' => $this->office->name,
+            'responsible' => 'Usuario de pruebas',
+            'situation' => 'U',
+            'state' => 'Bueno',
+            'active' => true,
+        ]);
+        $user = User::create([
+            'username' => 'user-test',
+            'full_name' => 'Usuario de pruebas',
+            'office_id' => $this->office->id,
+            'password_hash' => Hash::make('password-de-prueba'),
+            'role' => 'usuario',
+            'active' => true,
+        ]);
+
+        $request = $this->actingAs($user)
+            ->postJson('/api/return-requests', ['asset_id' => $asset->id, 'request_notes' => 'Fin de asignación'])
+            ->assertCreated();
+
+        $this->actingAs($this->admin)
+            ->postJson('/api/return-requests/close', [
+                'id' => $request->json('id'),
+                'decision' => 'Aprobada',
+                'return_state' => 'Bueno',
+                'received_by' => 'Administrador de pruebas',
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseHas('bienes', [
+            'id' => $asset->id,
+            'situation' => 'D',
+            'office' => '',
+            'responsible' => '',
+        ]);
+        $this->assertDatabaseHas('movimientos_bienes', ['asset_id' => $asset->id, 'movement_type' => 'Devolución']);
+    }
+
+    public function test_administrator_can_manage_offices_users_and_password(): void
+    {
+        $this->actingAs($this->admin)
+            ->postJson('/api/offices', ['name' => 'Oficina creada por API', 'email' => 'oficina@example.test'])
+            ->assertOk();
+
+        $officeId = Office::where('name', 'Oficina creada por API')->value('id');
+        $this->postJson('/api/users', [
+            'full_name' => 'Cuenta creada por API',
+            'username' => 'cuenta-api',
+            'email' => 'cuenta@example.test',
+            'office_id' => $officeId,
+            'role' => 'usuario',
+            'password' => 'password-de-prueba',
+        ])->assertOk();
+
+        $this->getJson('/api/offices')->assertOk()->assertJsonFragment(['name' => 'Oficina creada por API']);
+        $this->getJson('/api/users')->assertOk()->assertJsonFragment(['username' => 'cuenta-api']);
+        $this->postJson('/api/account/password', [
+            'old_password' => 'password-de-prueba',
+            'new_password' => 'nueva-password-de-prueba',
+        ])->assertOk();
+        $this->assertTrue(Hash::check('nueva-password-de-prueba', $this->admin->fresh()->password_hash));
+    }
+
+    public function test_administrator_can_preview_and_confirm_an_excel_inventory_import(): void
+    {
+        $book = new Spreadsheet();
+        $sheet = $book->getActiveSheet();
+        $sheet->setCellValue('D7', 'Responsable de importación');
+        $sheet->setCellValue('D8', 'Unidad de pruebas');
+        $sheet->setCellValue('D9', 'Oficina importada');
+        $sheet->setCellValue('D10', 'Dirección de pruebas');
+        $sheet->setCellValue('A13', 1);
+        $sheet->setCellValue('B13', 'TEST-IMPORT-001');
+        $sheet->setCellValue('D13', 'Bien importado de prueba');
+        $sheet->setCellValue('N13', 'Bueno');
+        $path = tempnam(sys_get_temp_dir(), 'mochumi-import-');
+        (new Xlsx($book))->save($path);
+
+        try {
+            $preview = $this->actingAs($this->admin)
+                ->post('/api/import/preview', ['workbook' => new UploadedFile($path, 'ficha.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true)])
+                ->assertOk()
+                ->assertJsonPath('total', 1);
+
+            $this->postJson('/api/import/confirm', ['token' => $preview->json('token')])
+                ->assertOk()
+                ->assertJsonPath('imported', 1);
+        } finally {
+            @unlink($path);
+        }
+
+        $this->assertDatabaseHas('bienes', ['code' => 'TEST-IMPORT-001', 'name' => 'Bien importado de prueba']);
+        $this->assertDatabaseHas('oficinas', ['name' => 'Oficina importada']);
+    }
+}

@@ -2,6 +2,19 @@
 
 @section('title', 'Gestión Patrimonial')
 
+@section('content_top_nav_left')
+@if(request()->routeIs('main'))
+<li class="nav-item mochumi-top-workspace">
+    <span class="workspace-label">ÁREA DE TRABAJO</span>
+    <strong id="crumb">Panel de control</strong>
+</li>
+<li class="nav-item mochumi-top-clock" aria-live="polite">
+    <span class="workspace-label">HORA LOCAL</span>
+    <time id="today"></time>
+</li>
+@endif
+@stop
+
 @section('content_header')
 <div class="municipal-page-head">
     <div>
@@ -57,17 +70,10 @@
 </div>
 
 <div id="app" class="{{ request()->routeIs('main') ? '' : 'd-none' }}">
-    <div class="workspace-bar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-            <span class="workspace-label">ÁREA DE TRABAJO</span>
-            <div class="fw-semibold" id="crumb">Panel de control</div>
-        </div>
-        <div class="d-flex flex-wrap align-items-center gap-3">
-            <span class="small text-body-secondary" id="today"></span>
-            <button id="logout" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
-            </button>
-        </div>
+    <div class="d-flex justify-content-end mb-3">
+        <button id="logout" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
+        </button>
     </div>
     <div id="page" aria-live="polite"></div>
 </div>
@@ -121,7 +127,7 @@
     const muniNav = document.querySelector('.app-sidebar .nav-sidebar');
     if (muniNav) muniNav.id = 'adminNav';
 </script>
-<script src="{{ route('mochumi.app.js') }}?v=3.2.0"></script>
+<script src="{{ route('mochumi.app.js') }}?v=3.5.0"></script>
 <script>
     (() => {
         // Mantener el idioma visible de toda la interfaz en español.

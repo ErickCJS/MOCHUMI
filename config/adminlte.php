@@ -133,7 +133,10 @@ return [
     */
 
     'preloader' => [
-        'enabled' => true,
+        // El preloader de AdminLTE puede quedarse sobre la página cuando un
+        // recurso externo tarda en responder, bloqueando por completo los
+        // clics. La aplicación ya muestra su propia pantalla de acceso.
+        'enabled' => false,
         'mode' => 'fullscreen',
         'img' => [
             'path' => 'vendor/adminlte/dist/assets/img/AdminLTELogo.png',

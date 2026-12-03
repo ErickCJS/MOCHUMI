@@ -202,6 +202,19 @@ body{overflow-x:hidden}
 }
 .app-header .nav-link{color:#5d6e7d!important}
 .app-header .nav-link:hover{color:var(--muni-blue)!important}
+.app-header .mochumi-top-workspace,
+.app-header .mochumi-top-clock{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-height:60px;
+  padding:0 .85rem;
+  line-height:1.2;
+}
+.app-header .mochumi-top-workspace{border-left:1px solid var(--muni-line)}
+.app-header .mochumi-top-workspace strong{color:#263746;font-size:.82rem;font-weight:750}
+.app-header .mochumi-top-clock{border-left:1px solid var(--muni-line);color:#526473;font-size:.74rem;font-variant-numeric:tabular-nums}
+.app-header .mochumi-top-clock time{white-space:nowrap;font-weight:650}
 .app-main{
   grid-area:lte-app-main;
   min-width:0;
@@ -226,11 +239,13 @@ body{overflow-x:hidden}
   gap:1rem;
   min-width:0;
   min-height:62px;
-  margin-bottom:1.1rem!important;
+  margin:0!important;
   padding:.65rem 0 .85rem;
   border-bottom:1px solid var(--muni-line);
 }
 .workspace-label{color:#7b8995;font-size:.62rem;font-weight:700;letter-spacing:.11em}
+.workspace-clock{text-align:right;color:#526473;font-size:.82rem;font-variant-numeric:tabular-nums}
+.workspace-clock time{display:block;font-weight:650;white-space:nowrap}
 .profile-chip{border-left:1px solid var(--muni-line);padding-left:1rem}
 .profile-avatar{
   display:grid;
@@ -321,6 +336,8 @@ body{overflow-x:hidden}
   #page .modalgrid{grid-template-columns:1fr}
   #page .span2{grid-column:auto}
   .municipal-header-seal{display:none}
+  .app-header .mochumi-top-clock{display:none}
+  .app-header .mochumi-top-workspace{padding-right:.35rem}
   .workspace-bar{align-items:flex-start}
   .profile-chip{padding-left:.65rem}
 }

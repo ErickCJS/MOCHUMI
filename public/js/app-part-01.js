@@ -78,7 +78,9 @@ async function start(user){
   toast('No se pudieron cargar las oficinas: '+(exception.message||'Error de conexión'));
  }
  try{
-  await reload();
+  // No renderizar durante la carga: primero se completa el estado y luego
+  // se pinta una sola vez la sección solicitada.
+  assets=(await api('list')).assets||[];
  }catch(exception){
   assets=[];
   toast('No se pudo cargar el inventario: '+(exception.message||'Error de conexión'));
@@ -106,7 +108,16 @@ function setPage(name){
   }
  });
  setText('crumb',titles[name]||'Panel de control');
- render();
+ try {
+  render();
+ } catch (exception) {
+  console.error('Error al renderizar la sección:', exception);
+  const pageElement=$('page');
+  if(pageElement){
+   pageElement.innerHTML='<section class="panel reportbox"><h2>No se pudo mostrar esta sección</h2><p>Recargue la página o vuelva al panel de control.</p><button class="btn primary" onclick="setPage(\'dashboard\')">Volver al panel</button></section>';
+  }
+ }
 }
+window.setPage=setPage;
 function admin(){return me?.role==='admin'}function sitLabel(s){return s==='U'?'En uso':s==='D'?'Devuelto':'En almacén'}
 function badge(s){let cls=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-');return `<span class="badge ${esc(cls)}">${esc(s||'—')}</span>`}
