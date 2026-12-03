@@ -251,4 +251,36 @@ class InventoryWorkflowTest extends TestCase
         $this->assertSame($originalHash, $admin->fresh()->password_hash);
     }
 
+
+    public function test_inventory_datatable_returns_filtered_server_side_rows(): void
+    {
+        Asset::create([
+            'code' => 'TEST-TABLE-001',
+            'name' => 'Laptop institucional',
+            'brand' => 'Lenovo',
+            'office' => $this->office->name,
+            'state' => 'Bueno',
+            'situation' => 'U',
+            'active' => true,
+        ]);
+        Asset::create([
+            'code' => 'TEST-TABLE-002',
+            'name' => 'Impresora institucional',
+            'brand' => 'Epson',
+            'office' => $this->office->name,
+            'state' => 'Regular',
+            'situation' => '',
+            'active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->getJson('/api/assets/table?draw=4&start=0&length=10&search%5Bvalue%5D=Laptop')
+            ->assertOk()
+            ->assertJsonPath('draw', 4)
+            ->assertJsonPath('recordsTotal', 2)
+            ->assertJsonPath('recordsFiltered', 1)
+            ->assertJsonPath('data.0.code', 'TEST-TABLE-001');
+    }
+
+
 }
