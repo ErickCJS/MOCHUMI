@@ -79,6 +79,34 @@
     <div id="page" aria-live="polite"></div>
 </div>
 
+<div class="backdrop" id="modal" aria-hidden="true">
+    <form class="mochumi-dialog" id="assetForm" autocomplete="off">
+        <div class="modalhead">
+            <strong id="modalTitle">Registrar bien</strong>
+            <button type="button" class="rowbtn" id="close" aria-label="Cerrar">×</button>
+        </div>
+        <div class="modalgrid" id="fields"></div>
+        <div class="modalfoot">
+            <button type="button" class="btn outline" id="cancel">Cancelar</button>
+            <button type="submit" class="btn primary">Guardar bien</button>
+        </div>
+    </form>
+</div>
+
+<div class="backdrop" id="moveModal" aria-hidden="true">
+    <form class="mochumi-dialog" id="moveForm" autocomplete="off">
+        <div class="modalhead">
+            <strong id="moveTitle">Asignar bien</strong>
+            <button type="button" class="rowbtn" onclick="closeMove()" aria-label="Cerrar">×</button>
+        </div>
+        <div class="modalgrid" id="moveFields"></div>
+        <div class="modalfoot">
+            <button type="button" class="btn outline" onclick="closeMove()">Cancelar</button>
+            <button type="submit" class="btn primary">Guardar movimiento</button>
+        </div>
+    </form>
+</div>
+
 <div id="toast" class="toast align-items-center text-bg-dark border-0 position-fixed bottom-0 end-0 m-3"
      role="status" aria-live="polite" data-bs-delay="3500">
     <div class="d-flex">
@@ -100,7 +128,7 @@
     const muniNav = document.querySelector('.app-sidebar .nav-sidebar');
     if (muniNav) muniNav.id = 'adminNav';
 </script>
-<script src="{{ route('mochumi.app.js') }}"></script>
+<script src="{{ route('mochumi.app.js') }}?v=3.0.0"></script>
 <script>
     (() => {
         // Mantener el idioma visible de toda la interfaz en español.
