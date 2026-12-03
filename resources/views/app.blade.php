@@ -1,0 +1,1 @@
+@include('partials.app.01')@include('partials.app.02')@include('partials.app.03')@include('partials.app.04')@include('partials.app.05')@include('partials.app.06')@include('partials.app.07')
