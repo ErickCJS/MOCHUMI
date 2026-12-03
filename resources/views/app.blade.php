@@ -111,7 +111,7 @@
             const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
             let node;
             while ((node = walker.nextNode())) {
-                node.nodeValue = node.nodeValue.replace(/\\bDashboard\\b/g, 'Panel de control');
+                node.nodeValue = node.nodeValue.replaceAll('Dashboard', 'Panel de control');
             }
         };
 
