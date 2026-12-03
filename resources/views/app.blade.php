@@ -121,7 +121,7 @@
     const muniNav = document.querySelector('.app-sidebar .nav-sidebar');
     if (muniNav) muniNav.id = 'adminNav';
 </script>
-<script src="{{ route('mochumi.app.js') }}?v=3.1.0"></script>
+<script src="{{ route('mochumi.app.js') }}?v=3.2.0"></script>
 <script>
     (() => {
         // Mantener el idioma visible de toda la interfaz en español.
