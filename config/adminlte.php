@@ -768,6 +768,16 @@ return [
     */
 
     'menu' => [
+        // Controles de apariencia y visualización en la barra superior.
+        [
+            'type' => 'darkmode-widget',
+            'topnav_right' => true,
+        ],
+        [
+            'type' => 'fullscreen-widget',
+            'topnav_right' => true,
+        ],
+
         // INICIO
         [
             'header' => 'INICIO',
