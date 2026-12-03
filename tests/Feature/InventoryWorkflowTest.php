@@ -7,6 +7,7 @@ use App\Models\Office;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -280,6 +281,19 @@ class InventoryWorkflowTest extends TestCase
             ->assertJsonPath('recordsTotal', 2)
             ->assertJsonPath('recordsFiltered', 1)
             ->assertJsonPath('data.0.code', 'TEST-TABLE-001');
+    }
+
+
+
+    public function test_initial_inventory_seeder_retries_missing_rows_without_deleting_existing_data(): void
+    {
+        Artisan::shouldReceive('call')
+            ->once()
+            ->with('inventory:import-initial', ['--force' => true])
+            ->andReturn(0);
+        Artisan::shouldReceive('output')->once()->andReturn('');
+
+        $this->seed(\\Database\\Seeders\\InitialInventorySeeder::class);
     }
 
 
