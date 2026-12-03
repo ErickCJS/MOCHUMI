@@ -39,6 +39,7 @@ Route::prefix('api')->middleware(['auth', 'throttle:120,1'])->group(function ():
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::post('/account/password', [AuthController::class, 'changePassword'])->name('api.account.password');
     Route::get('/assets', [AssetController::class, 'index'])->name('api.assets.index');
+    Route::get('/assets/table', [AssetController::class, 'table'])->name('api.assets.table');
     Route::post('/assets', [AssetController::class, 'store'])->name('api.assets.store');
     Route::get('/assets/history', [AssetController::class, 'history'])->name('api.assets.history');
     Route::post('/assets/delete', [AssetController::class, 'destroy'])->name('api.assets.delete');
