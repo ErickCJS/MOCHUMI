@@ -77,7 +77,7 @@
     <form class="mochumi-dialog" id="assetForm" autocomplete="off">
         <div class="modalhead">
             <strong id="modalTitle">Registrar bien</strong>
-            <button type="button" class="rowbtn" id="close" aria-label="Cerrar">×</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rowbtn" id="close" aria-label="Cerrar">×</button>
         </div>
         <div class="modalgrid" id="fields"></div>
         <div class="modalfoot">
@@ -91,7 +91,7 @@
     <form class="mochumi-dialog" id="moveForm" autocomplete="off">
         <div class="modalhead">
             <strong id="moveTitle">Asignar bien</strong>
-            <button type="button" class="rowbtn" onclick="closeMove()" aria-label="Cerrar">×</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rowbtn" onclick="closeMove()" aria-label="Cerrar">×</button>
         </div>
         <div class="modalgrid" id="moveFields"></div>
         <div class="modalfoot">
