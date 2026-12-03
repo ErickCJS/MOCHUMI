@@ -900,23 +900,31 @@ return [
     */
 
     'plugins' => [
+        'JQuery' => [
+            'active' => true,
+            'files' => [[
+                'type' => 'js',
+                'asset' => false,
+                'location' => 'https://code.jquery.com/jquery-3.7.1.min.js',
+            ]],
+        ],
         'Datatables' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',
                     'asset' => false,
-                    'location' => '//cdn.datatables.net/2.3.8/js/dataTables.min.js',
+                    'location' => 'https://cdn.datatables.net/2.3.8/js/dataTables.min.js',
                 ],
                 [
                     'type' => 'js',
                     'asset' => false,
-                    'location' => '//cdn.datatables.net/2.3.8/js/dataTables.bootstrap5.min.js',
+                    'location' => 'https://cdn.datatables.net/2.3.8/js/dataTables.bootstrap5.min.js',
                 ],
                 [
                     'type' => 'css',
                     'asset' => false,
-                    'location' => '//cdn.datatables.net/2.3.8/css/dataTables.bootstrap5.min.css',
+                    'location' => 'https://cdn.datatables.net/2.3.8/css/dataTables.bootstrap5.min.css',
                 ],
             ],
         ],
