@@ -111,7 +111,7 @@
 @stop
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=4.1.0">
+<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=4.2.0">
 @stop
 
 @section('js')
@@ -122,7 +122,7 @@
     const muniNav = document.querySelector('.app-sidebar .nav-sidebar');
     if (muniNav) muniNav.id = 'adminNav';
 </script>
-<script src="{{ route('mochumi.app.js') }}?v=4.1.0"></script>
+<script src="{{ route('mochumi.app.js') }}?v=4.2.0"></script>
 <script>
     document.documentElement.lang = 'es';
 </script>
