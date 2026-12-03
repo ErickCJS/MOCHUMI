@@ -228,4 +228,27 @@ class InventoryWorkflowTest extends TestCase
         $this->assertDatabaseHas('bienes', ['code' => 'TEST-IMPORT-001', 'name' => 'Bien importado de prueba']);
         $this->assertDatabaseHas('oficinas', ['name' => 'Oficina importada']);
     }
+
+    public function test_admin_seeder_is_idempotent_and_preserves_existing_password(): void
+    {
+        putenv('MOCHUMI_ADMIN_PASSWORD=clave-inicial-segura-2026');
+        $_ENV['MOCHUMI_ADMIN_PASSWORD'] = 'clave-inicial-segura-2026';
+        $_SERVER['MOCHUMI_ADMIN_PASSWORD'] = 'clave-inicial-segura-2026';
+
+        $this->seed(\\Database\\Seeders\\AdminUserSeeder::class);
+        $admin = User::where('username', 'admin')->firstOrFail();
+
+        $this->assertSame('admin@mochumi.gob.pe', $admin->email);
+        $this->assertTrue($admin->active);
+        $originalHash = $admin->password_hash;
+
+        putenv('MOCHUMI_ADMIN_PASSWORD=otra-clave-no-debe-aplicarse');
+        $_ENV['MOCHUMI_ADMIN_PASSWORD'] = 'otra-clave-no-debe-aplicarse';
+        $_SERVER['MOCHUMI_ADMIN_PASSWORD'] = 'otra-clave-no-debe-aplicarse';
+
+        $this->seed(\\Database\\Seeders\\AdminUserSeeder::class);
+
+        $this->assertSame($originalHash, $admin->fresh()->password_hash);
+    }
+
 }
