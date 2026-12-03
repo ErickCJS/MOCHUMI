@@ -1056,7 +1056,6 @@ body,.app-wrapper,.app-main,.app-content,.content-wrapper{font-family:Inter,-app
   transform:rotate(-90deg);
 }
 .app-sidebar .nav-sidebar .nav-treeview{
-  display:block;
   margin:.15rem 0 .45rem .55rem;
   padding:.2rem 0 .2rem .55rem!important;
   border-left:1px solid #e3eaf0;
