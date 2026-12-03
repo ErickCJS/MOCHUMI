@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Illuminate\\Http\\Response;
+use Illuminate\Http\Response;
 
 class AppScriptController extends Controller
 {
@@ -22,7 +22,7 @@ class AppScriptController extends Controller
             $parts[] = $content;
         }
 
-        return response(implode("\\n;\\n", $parts), 200, [
+        return response(implode("\n;\n", $parts), 200, [
             'Content-Type' => 'application/javascript; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
             'Pragma' => 'no-cache',
