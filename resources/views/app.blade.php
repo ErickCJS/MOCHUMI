@@ -40,7 +40,9 @@
                     <label for="login-password" class="form-label">Contraseña</label>
                     <div class="input-group">
                         <input id="login-password" name="password" type="password" class="form-control" required autocomplete="current-password" placeholder="Ingrese su contraseña">
-                        <button id="toggleLoginPassword" class="btn btn-outline-secondary" type="button" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+                        <button id="toggleLoginPassword" class="btn btn-outline-secondary" type="button" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
                 <button class="btn btn-primary w-100" type="submit">
@@ -101,18 +103,96 @@
 <script src="{{ route('mochumi.app.js') }}"></script>
 <script>
     (() => {
+        // Nunca mantener credenciales en la URL ni en el historial del navegador.
+        if (window.location.search) {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('username') || params.has('password')) {
+                window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+            }
+        }
+
         const password = document.getElementById('login-password');
         const toggle = document.getElementById('toggleLoginPassword');
-        if (!password || !toggle) return;
+        const form = document.getElementById('loginForm');
+        const error = document.getElementById('loginError');
 
-        toggle.addEventListener('click', () => {
-            const show = password.type === 'password';
-            password.type = show ? 'text' : 'password';
-            toggle.textContent = show ? 'Ocultar' : 'Mostrar';
-            toggle.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
-            toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
-            password.focus();
-        });
+        if (password && toggle) {
+            toggle.addEventListener('click', () => {
+                const show = password.type === 'password';
+                password.type = show ? 'text' : 'password';
+                const icon = toggle.querySelector('i');
+                if (icon) {
+                    icon.classList.toggle('bi-eye', !show);
+                    icon.classList.toggle('bi-eye-slash', show);
+                }
+                toggle.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                toggle.setAttribute('title', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+                password.focus();
+            });
+        }
+
+        if (!form) return;
+
+        // Este listener en captura sustituye cualquier manejador anterior del formulario.
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            const submit = form.querySelector('button[type="submit"]');
+            const username = document.getElementById('login-username').value.trim();
+            const secret = password.value;
+
+            if (error) error.textContent = '';
+            if (!username || !secret) {
+                if (error) error.textContent = 'Ingrese su usuario y contraseña.';
+                return;
+            }
+
+            if (submit) {
+                submit.disabled = true;
+                submit.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>VERIFICANDO...';
+            }
+
+            try {
+                // Obtiene la cookie de sesión y el token CSRF de Laravel.
+                const sessionResponse = await fetch(window.MOCHUMI_API_BASE + '/me', {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!sessionResponse.ok) throw new Error('No se pudo iniciar la sesión del navegador. Recargue la página e inténtelo otra vez.');
+                const sessionData = await sessionResponse.json();
+
+                const response = await fetch(window.MOCHUMI_API_BASE + '/login', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': sessionData.csrf
+                    },
+                    body: JSON.stringify({ username, password: secret })
+                });
+
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(result.message || result.error || (response.status === 419
+                        ? 'La sesión expiró. Recargue la página e inténtelo otra vez.'
+                        : 'No se pudo iniciar sesión. Verifique sus credenciales.'));
+                }
+
+                // Laravel ya autenticó y regeneró la sesión. Recargar permite que
+                // el panel consulte /api/me con la cookie recién establecida.
+                window.location.replace(window.location.pathname);
+            } catch (exception) {
+                if (error) error.textContent = exception.message || 'Ocurrió un error al iniciar sesión.';
+                if (submit) {
+                    submit.disabled = false;
+                    submit.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>INGRESAR AL SISTEMA';
+                }
+            }
+        }, true);
     })();
 </script>
 @stop
