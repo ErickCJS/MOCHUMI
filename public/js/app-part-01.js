@@ -11,20 +11,36 @@ async function api(action,data=null,query='',upload=false){let options={method:d
 async function reload(){let result=await api('list');assets=result.assets;render()}
 function setText(id,value){const el=$(id);if(el)el.textContent=value??''}
 function updateNavbarUser(user){
- const header=document.querySelector('.app-header');
- if(!header)return;
- let box=$('mochumi-navbar-user');
- if(!box){
-  box=document.createElement('div');
-  box.id='mochumi-navbar-user';
-  box.className='mochumi-navbar-user';
-  box.setAttribute('aria-label','Usuario conectado');
-  header.appendChild(box);
+ const list=document.querySelector('.app-header .navbar-nav.ms-auto');
+ if(!list)return;
+ let item=$('mochumi-navbar-user-item');
+ if(!item){
+  item=document.createElement('li');
+  item.id='mochumi-navbar-user-item';
+  item.className='nav-item d-flex align-items-center';
+  const wrap=document.createElement('div');
+  wrap.id='mochumi-navbar-user';
+  wrap.className='mochumi-navbar-user';
+  wrap.setAttribute('aria-label','Usuario conectado');
+  const avatar=document.createElement('span');
+  avatar.className='mochumi-navbar-avatar';
+  avatar.id='mochumi-navbar-avatar';
+  const copy=document.createElement('span');
+  copy.className='mochumi-navbar-copy';
+  const strong=document.createElement('strong');
+  strong.id='mochumi-navbar-name';
+  const small=document.createElement('small');
+  small.id='mochumi-navbar-role';
+  copy.append(strong,small);
+  wrap.append(avatar,copy);
+  item.appendChild(wrap);
+  list.appendChild(item);
  }
  const name=user.name||user.username||'Usuario';
  const role=user.role==='admin'?'Administrador':(user.office||'Usuario');
- const initial=String(name).trim().charAt(0).toUpperCase()||'U';
- box.innerHTML=`<span class="mochumi-navbar-avatar">${esc(initial)}</span><span class="mochumi-navbar-copy"><strong>${esc(name)}</strong><small>${esc(role)}</small></span>`;
+ setText('mochumi-navbar-avatar',String(name).trim().charAt(0).toUpperCase()||'U');
+ setText('mochumi-navbar-name',name);
+ setText('mochumi-navbar-role',role);
 }
 function updateAdminNavigation(){
  const isAdmin=admin();
@@ -54,12 +70,22 @@ async function start(user){
  setText('profileAvatar',initial);
  updateNavbarUser(user);
  updateAdminNavigation();
- offices=(await api(user.role==='admin'?'offices':'public-offices')).offices||[];
- await reload();
- setPage(page||'dashboard');
+
+ try{
+  offices=(await api(user.role==='admin'?'offices':'public-offices')).offices||[];
+ }catch(exception){
+  offices=[];
+  toast('No se pudieron cargar las oficinas: '+(exception.message||'Error de conexión'));
+ }
+ try{
+  await reload();
+ }catch(exception){
+  assets=[];
+  toast('No se pudo cargar el inventario: '+(exception.message||'Error de conexión'));
+ }
+ setPage('dashboard');
 }
-function admin(){return me?.role==='admin'}function sitLabel(s){return s==='U'?'En uso':s==='D'?'Devuelto':'En almacén'}
-function badge(s){let cls=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-');return `<span class="badge ${esc(cls)}">${esc(s||'—')}</span>`}function setPage(name){
+function setPage(name){
  const adminPages=['assignment','offices','import','users','activity'];
  if(!['dashboard','inventory','report','assignment','returns','offices','users','import','activity','security'].includes(name))name='dashboard';
  if(!admin()&&adminPages.includes(name))name='dashboard';
