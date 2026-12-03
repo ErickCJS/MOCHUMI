@@ -37,6 +37,11 @@ function init(){
   setPage(link.dataset.page);
  });
 
+ window.addEventListener('hashchange',()=>{
+  const name=window.location.hash.replace(/^#/,'');
+  if(name)setPage(name);
+ });
+
  const assetModal=$('modal');
  const closeAsset=()=>assetModal?.classList.remove('show');
  const closeButton=$('close'),cancelButton=$('cancel');

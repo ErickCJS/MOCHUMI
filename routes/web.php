@@ -19,6 +19,11 @@ Route::get('/', function (Request $request) {
         : response()->view('app');
 })->name('home');
 
+Route::get('/login', fn (Request $request) => $request->user()
+    ? redirect()->route('main')
+    : redirect()->route('home')
+)->name('login');
+
 // Panel principal: todas las funcionalidades quedan protegidas por sesión.
 Route::view('/main', 'app')->middleware('auth')->name('main');
 Route::get('/assets/mochumi-app.js', AppScriptController::class)->name('mochumi.app.js');

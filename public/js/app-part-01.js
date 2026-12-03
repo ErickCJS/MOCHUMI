@@ -83,7 +83,8 @@ async function start(user){
   assets=[];
   toast('No se pudo cargar el inventario: '+(exception.message||'Error de conexión'));
  }
- setPage('dashboard');
+ const initialPage=window.location.hash.replace(/^#/,'');
+ setPage(initialPage||'dashboard');
 }
 function setPage(name){
  const adminPages=['assignment','offices','import','users','activity'];
@@ -91,6 +92,9 @@ function setPage(name){
  if(!admin()&&adminPages.includes(name))name='dashboard';
  page=name;
  inventoryPage=1;
+ if(window.location.hash!==('#'+name)){
+  window.history.replaceState(null,'','#'+name);
+ }
  const titles={dashboard:'Panel de control',inventory:'Inventario de bienes',report:'Reportes patrimoniales',assignment:'Asignaciones y movimientos',returns:'Devoluciones',offices:'Oficinas y unidades orgánicas',users:'Usuarios y perfiles',import:'Importar fichas patrimoniales',activity:'Auditoría e historial',security:'Mi cuenta y seguridad'};
  document.querySelectorAll('.app-sidebar .nav-sidebar [data-page]').forEach(item=>{
   const link=item.matches('.nav-link')?item:item.querySelector('.nav-link');
