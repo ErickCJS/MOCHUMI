@@ -15,32 +15,312 @@ html,body,.app-wrapper{background:var(--muni-bg);color:var(--muni-ink);font-fami
 #page .filters{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(4,minmax(110px,1fr)) auto;gap:.5rem;padding:.8rem 1rem;background:#fafafa;border-top:1px solid var(--muni-line);border-bottom:1px solid var(--muni-line)}#page .filters input,#page .filters select,#page .field input,#page .field select,#page .field textarea{width:100%;min-width:0;min-height:38px;padding:.5rem .6rem;border:1px solid #cbd0d6;background:#fff;color:#3c3c3c;font-size:.75rem}#page .field{display:grid;gap:.32rem;margin-bottom:.75rem}#page .field label{color:#3c3c3c;font-size:.7rem;font-weight:750}#page .modalgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;padding:1rem}#page .span2{grid-column:span 2}#page .notice{padding:.8rem;border:1px solid #dbe5ef;background:#f3f7fb;color:#315d8b}#page .reportbox{padding:1rem}
 @media(max-width:900px){.content{padding:1rem}#page .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#page .filters{grid-template-columns:repeat(2,minmax(0,1fr))}#page .filters input{grid-column:span 2}}@media(max-width:600px){.content-header{padding:.8rem 1rem .2rem}.content{padding:.75rem}#page .heading{align-items:flex-start;flex-direction:column}#page .actions{width:100%}#page .stats{gap:.5rem}#page .stat{padding:.65rem;gap:.5rem}#page .stat b{font-size:1.2rem}#page .report-grid{grid-template-columns:1fr}#page .filters{grid-template-columns:1fr}#page .filters input{grid-column:auto}#page .modalgrid{grid-template-columns:1fr}#page .span2{grid-column:auto}.municipal-header-seal{display:none}}
 
-/* MOCHUMI · Navegación institucional futurista */
-:root{--nav-bg:#091521;--nav-text:#b8c8d6;--nav-muted:#71889b;--nav-accent:#48c8f0;--nav-glow:rgba(54,181,238,.22)}
-.app-sidebar{position:fixed!important;inset:0 auto 0 0!important;width:250px!important;overflow:hidden!important;background:radial-gradient(ellipse at 12% 0%,rgba(31,123,172,.20),transparent 42%),linear-gradient(180deg,#091521,#08121d 78%,#07111a)!important;border-right:1px solid rgba(80,174,216,.20)!important;box-shadow:12px 0 36px rgba(3,13,23,.16)!important}
-.app-sidebar:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient(rgba(114,186,219,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(114,186,219,.12) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(180deg,#000,transparent 82%)}
-.app-sidebar .brand-link{position:relative;z-index:1;display:flex;align-items:center;min-height:76px;padding:14px 17px!important;border-bottom:1px solid rgba(148,190,220,.13)!important;background:linear-gradient(105deg,rgba(24,66,91,.55),rgba(8,21,33,.25))!important}
-.app-sidebar .brand-image{width:39px!important;height:43px!important;max-height:43px!important;margin:0 11px 0 0!important;border-radius:11px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 0 18px rgba(61,188,236,.14)}
-.app-sidebar .brand-text{color:#f0f7fc!important;font-size:.86rem;font-weight:800!important;letter-spacing:.035em;white-space:normal;line-height:1.2}
-.app-sidebar .sidebar-wrapper{position:relative;z-index:1;height:calc(100% - 76px)!important;overflow-y:auto!important;overflow-x:hidden!important;padding:13px 11px 22px!important;scrollbar-width:thin;scrollbar-color:rgba(72,200,240,.34) transparent}
-.app-sidebar .sidebar-wrapper::-webkit-scrollbar{width:5px}.app-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb{background:rgba(72,200,240,.28);border-radius:8px}
-.app-sidebar .nav-header{display:flex!important;align-items:center;gap:9px;margin:17px 8px 7px!important;padding:0 2px 7px!important;color:#7894a8!important;font-size:.61rem!important;font-weight:850!important;letter-spacing:.16em!important;text-transform:uppercase;border-bottom:1px solid rgba(72,200,240,.19)}
-.app-sidebar .nav-header:before{content:"";width:15px;height:2px;flex:none;border-radius:2px;background:linear-gradient(90deg,var(--nav-accent),rgba(72,200,240,.15));box-shadow:0 0 9px var(--nav-glow)}
-.app-sidebar .nav-sidebar{gap:3px}.app-sidebar .nav-sidebar .nav-item{margin:2px 0}
-.app-sidebar .nav-sidebar .nav-link{position:relative;display:flex;align-items:center;gap:11px;min-height:39px;margin:0!important;padding:8px 11px!important;overflow:hidden;border:1px solid transparent;border-radius:9px!important;color:var(--nav-text)!important;background:transparent!important;font-size:.77rem;font-weight:600;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
-.app-sidebar .nav-sidebar .nav-link .nav-icon{width:19px!important;min-width:19px;margin:0!important;color:#7795aa!important;font-size:.94rem!important;text-align:center;transition:color .18s ease,filter .18s ease}
-.app-sidebar .nav-sidebar .nav-link p{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0!important;color:inherit}
-.app-sidebar .nav-sidebar .nav-link:hover{color:#f4fbff!important;background:linear-gradient(100deg,rgba(39,126,167,.22),rgba(29,71,100,.12))!important;border-color:rgba(83,180,220,.17);transform:translateX(2px)}
-.app-sidebar .nav-sidebar .nav-link:hover .nav-icon{color:#75dcff!important;filter:drop-shadow(0 0 5px rgba(72,200,240,.5))}
-.app-sidebar .nav-sidebar .nav-link.active,.app-sidebar .nav-sidebar .nav-link[aria-current="page"]{color:#071925!important;background:linear-gradient(105deg,#75e0fa 0%,#43bde9 48%,#398dff 100%)!important;border-color:rgba(154,236,255,.8)!important;box-shadow:0 5px 18px rgba(36,158,220,.22),inset 0 1px rgba(255,255,255,.45)!important;font-weight:800}
-.app-sidebar .nav-sidebar .nav-link.active:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 4px 4px 0;background:#fff;box-shadow:0 0 9px #fff}
-.app-sidebar .nav-sidebar .nav-link.active .nav-icon{color:#092b40!important}
-.app-sidebar .nav-sidebar .nav-link .right,.app-sidebar .nav-sidebar .nav-link p .right{color:#7894a8}
-.app-sidebar .nav-sidebar .nav-treeview{padding:4px 0 5px 12px}.app-sidebar .nav-sidebar .nav-treeview .nav-link{min-height:35px;font-size:.73rem}
-.app-sidebar .user-panel{position:relative;margin:10px 7px 2px!important;padding:13px 5px 4px!important;border-top:1px solid rgba(148,190,220,.13)!important}
-.app-sidebar .user-panel .info a{color:#e1edf5!important;font-size:.75rem;font-weight:700}.app-sidebar .user-panel .info small{color:#7790a2!important}
-.app-header{min-height:62px;background:rgba(255,255,255,.88)!important;border-bottom:1px solid rgba(31,72,101,.10)!important;box-shadow:0 5px 24px rgba(15,43,64,.045)!important;backdrop-filter:blur(16px)}
-.app-header .nav-link{color:#536779!important}.app-header .nav-link:hover{color:#1689c1!important}
-.content-wrapper{margin-left:250px!important}
-@media(max-width:991.98px){.app-sidebar{width:250px!important}.content-wrapper{margin-left:0!important}}
-@media(max-width:575.98px){.app-header{min-height:56px}.app-sidebar .brand-link{min-height:68px}.app-sidebar .sidebar-wrapper{height:calc(100% - 68px)!important}}
+/* MOCHUMÍ · Interfaz institucional limpia */
+:root{
+  --lte-sidebar-width:260px;
+  --muni-blue:#315f86;
+  --muni-ink:#263746;
+  --muni-muted:#687987;
+  --muni-line:#e5eaf0;
+  --muni-bg:#f5f7f9;
+  --muni-navy:#ffffff;
+  --bs-primary:#315f86;
+  --bs-primary-rgb:49,95,134;
+  --bs-border-radius:.6rem;
+  --bs-border-radius-sm:.45rem;
+  --bs-border-radius-lg:.8rem;
+}
+html,body,.app-wrapper{background:var(--muni-bg);color:var(--muni-ink)}
+body{overflow-x:hidden}
+.btn,.form-control,.form-select,.card,.modal-content,.dropdown-menu,.alert,.badge,.page-link{
+  border-radius:.55rem!important;
+}
+.btn-primary{
+  --bs-btn-bg:var(--muni-blue);
+  --bs-btn-border-color:var(--muni-blue);
+  --bs-btn-hover-bg:#254d70;
+  --bs-btn-hover-border-color:#254d70;
+}
+.form-control,.form-select{
+  min-height:40px;
+  border-color:#d5dde5;
+  box-shadow:none!important;
+}
+.form-control:focus,.form-select:focus{
+  border-color:#7192ad;
+  box-shadow:0 0 0 .18rem rgba(49,95,134,.12)!important;
+}
+
+/* El layout grid de AdminLTE controla sidebar y navbar.
+   No fijar el sidebar ni sumar márgenes manuales: evita que se monten. */
+.app-wrapper{max-width:100%;min-width:0}
+.app-sidebar{
+  background:#fff!important;
+  color:#344454!important;
+  border-right:1px solid var(--muni-line)!important;
+  box-shadow:2px 0 12px rgba(30,48,64,.035)!important;
+  min-width:var(--lte-sidebar-width);
+  max-width:var(--lte-sidebar-width);
+}
+.app-sidebar .sidebar-brand{
+  height:72px;
+  padding:.75rem 1rem;
+  justify-content:flex-start;
+  border-bottom:1px solid var(--muni-line)!important;
+  background:#fff!important;
+}
+.app-sidebar .brand-link{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  min-height:54px;
+  padding:0!important;
+  text-decoration:none;
+}
+.app-sidebar .brand-image{
+  width:39px!important;
+  height:43px!important;
+  max-height:43px!important;
+  margin:0!important;
+  padding:2px;
+  object-fit:contain;
+  background:#fff;
+  border:1px solid #edf0f3;
+  border-radius:8px;
+}
+.app-sidebar .brand-text{
+  margin-left:0!important;
+  color:#263746!important;
+  font-size:.9rem;
+  font-weight:800!important;
+  letter-spacing:.015em;
+}
+.app-sidebar .sidebar-wrapper{
+  min-height:0;
+  padding:.55rem .65rem 1rem!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  scrollbar-width:thin;
+  scrollbar-color:#dce3e9 transparent;
+}
+.app-sidebar .sidebar-wrapper::-webkit-scrollbar{width:5px}
+.app-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb{background:#dce3e9;border-radius:8px}
+.app-sidebar .nav-header{
+  display:flex!important;
+  align-items:center;
+  margin:1.15rem .45rem .45rem!important;
+  padding:0 0 .45rem!important;
+  color:#7a8996!important;
+  font-size:.62rem!important;
+  font-weight:800!important;
+  letter-spacing:.095em!important;
+  line-height:1.4;
+  text-transform:uppercase;
+  border-bottom:1px solid #edf0f3;
+}
+.app-sidebar .nav-header:before{content:none!important}
+.app-sidebar .nav-sidebar{gap:2px}
+.app-sidebar .nav-sidebar .nav-item{margin:1px 0}
+.app-sidebar .nav-sidebar .nav-link{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+  min-height:40px;
+  margin:0!important;
+  padding:.58rem .7rem!important;
+  color:#526272!important;
+  background:transparent!important;
+  border:1px solid transparent!important;
+  border-radius:8px!important;
+  font-size:.78rem;
+  font-weight:600;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.app-sidebar .nav-sidebar .nav-link .nav-icon{
+  width:19px!important;
+  min-width:19px;
+  margin:0!important;
+  color:#82909c!important;
+  font-size:.94rem!important;
+  text-align:center;
+}
+.app-sidebar .nav-sidebar .nav-link p{
+  min-width:0;
+  margin:0!important;
+  overflow:hidden;
+  color:inherit;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.app-sidebar .nav-sidebar .nav-link:hover{
+  color:#294e6b!important;
+  background:#f4f7fa!important;
+  border-color:#e9eef3!important;
+}
+.app-sidebar .nav-sidebar .nav-link:hover .nav-icon{color:#426e91!important}
+.app-sidebar .nav-sidebar .nav-link.active,
+.app-sidebar .nav-sidebar .nav-link[aria-current="page"]{
+  color:#244d70!important;
+  background:#eaf1f7!important;
+  border-color:#dce7f0!important;
+  box-shadow:none!important;
+  font-weight:750;
+}
+.app-sidebar .nav-sidebar .nav-link.active:before{
+  content:"";
+  position:absolute;
+  left:-1px;
+  top:7px;
+  bottom:7px;
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:#315f86;
+}
+.app-sidebar .nav-sidebar .nav-link.active .nav-icon{color:#315f86!important}
+.app-sidebar .nav-sidebar .nav-treeview{padding:3px 0 4px 13px}
+.app-sidebar .nav-sidebar .nav-treeview .nav-link{min-height:36px;font-size:.74rem}
+.app-sidebar .user-panel{
+  margin:.75rem .4rem .2rem!important;
+  padding:.85rem .25rem .25rem!important;
+  border-top:1px solid var(--muni-line)!important;
+}
+.app-sidebar .user-panel .info a{color:#344454!important;font-size:.76rem;font-weight:700}
+.app-sidebar .user-panel .info small{color:#82909c!important}
+
+/* Navbar y área principal, siempre dentro de las columnas de AdminLTE. */
+.app-header{
+  grid-area:lte-app-header;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:60px;
+  background:rgba(255,255,255,.97)!important;
+  border-bottom:1px solid var(--muni-line)!important;
+  box-shadow:0 2px 8px rgba(25,45,62,.035)!important;
+  backdrop-filter:blur(10px);
+}
+.app-header .nav-link{color:#5d6e7d!important}
+.app-header .nav-link:hover{color:var(--muni-blue)!important}
+.app-main{
+  grid-area:lte-app-main;
+  min-width:0;
+  max-width:100%;
+  overflow:auto;
+  background:var(--muni-bg);
+}
+.app-content{
+  min-width:0;
+  padding:1.15rem clamp(1rem,2vw,1.8rem) 2rem!important;
+}
+.content-wrapper{margin-left:0!important}
+.content-header{padding:1rem clamp(1rem,2vw,1.8rem) .2rem!important}
+.content{padding:0!important}
+#app{min-width:0;max-width:100%}
+.workspace-bar{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  min-width:0;
+  min-height:62px;
+  margin-bottom:1.1rem!important;
+  padding:.65rem 0 .85rem;
+  border-bottom:1px solid var(--muni-line);
+}
+.workspace-label{color:#7b8995;font-size:.62rem;font-weight:700;letter-spacing:.11em}
+.profile-chip{border-left:1px solid var(--muni-line);padding-left:1rem}
+.profile-avatar{
+  display:grid;
+  place-items:center;
+  width:35px;
+  height:35px;
+  flex:none;
+  border-radius:50%;
+  background:#eaf1f7;
+  color:#315f86;
+  font-weight:800;
+}
+#page{min-width:0;color:#354554}
+#page .heading h1{color:#263746}
+#page .eyebrow{color:#527a9b}
+#page .btn{border-radius:7px!important}
+#page .btn.primary{border-color:#315f86;background:#315f86;color:#fff}
+#page .btn.primary:hover{border-color:#254d70;background:#254d70}
+#page .btn.soft{border-color:#dce6ee;background:#f0f5f9;color:#365e7f}
+#page .stat-icon{background:#edf3f7;color:#426e91;border-radius:9px}
+#page .panel{border-color:var(--muni-line);border-radius:10px}
+#page .panelhead{background:#fff}
+#page .filters{background:#fafbfd;border-color:var(--muni-line)}
+#page th{background:#f7f9fb}
+#page .notice{border-color:#dce6ee;background:#f3f7fa;color:#365e7f}
+.municipal-page-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1.5rem;
+  padding:.65rem 0 .9rem;
+  border-bottom:1px solid var(--muni-line);
+}
+.municipal-kicker{
+  display:block;
+  margin-bottom:.35rem;
+  color:#527a9b;
+  font-size:.65rem;
+  font-weight:800;
+  letter-spacing:.12em;
+}
+.municipal-page-head h1{margin:.15rem 0;color:#263746;font-size:1.32rem;font-weight:750}
+.municipal-page-head p{margin:0;color:var(--muni-muted);font-size:.82rem}
+.municipal-header-seal{display:flex;align-items:center;gap:.7rem;color:var(--muni-muted);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.municipal-header-seal img{width:34px;height:44px;object-fit:contain}
+
+/* Acceso institucional */
+.mochumi-login-screen{
+  position:fixed;
+  inset:0;
+  z-index:3000;
+  display:grid;
+  place-items:center;
+  align-content:center;
+  gap:1rem;
+  padding:1.1rem;
+  background:linear-gradient(145deg,#f7f9fb,#edf2f6);
+}
+.mochumi-login-card{
+  width:min(460px,100%);
+  background:#fff;
+  border:1px solid var(--muni-line);
+  border-radius:13px;
+  box-shadow:0 18px 48px rgba(31,51,68,.10);
+  overflow:hidden;
+}
+.login-brand-band{background:#294e6b!important;border-radius:0!important}
+.login-content{padding:1.6rem}
+.login-footer{border-top:1px solid var(--muni-line)}
+.login-legal{color:var(--muni-muted);font-size:.68rem;text-align:center}
+
+@media(max-width:900px){
+  .app-content{padding:1rem!important}
+  #page .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #page .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .app-content{padding:.75rem!important}
+  .content-header{padding:.75rem 1rem .15rem!important}
+  #page .heading{align-items:flex-start;flex-direction:column}
+  #page .actions{width:100%}
+  #page .stats{gap:.5rem}
+  #page .stat{padding:.65rem;gap:.5rem}
+  #page .stat b{font-size:1.2rem}
+  #page .report-grid{grid-template-columns:1fr}
+  #page .filters{grid-template-columns:1fr}
+  #page .filters input{grid-column:auto}
+  #page .modalgrid{grid-template-columns:1fr}
+  #page .span2{grid-column:auto}
+  .municipal-header-seal{display:none}
+  .workspace-bar{align-items:flex-start}
+  .profile-chip{padding-left:.65rem}
+}
