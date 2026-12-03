@@ -40,6 +40,7 @@ class InventoryWorkflowTest extends TestCase
                 'code' => 'TEST-001',
                 'name' => 'Equipo de prueba',
                 'state' => 'Bueno',
+                'situation' => 'D',
             ])
             ->assertOk()
             ->assertJsonPath('ok', true);
