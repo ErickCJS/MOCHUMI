@@ -184,7 +184,7 @@
 
                 // Laravel ya autenticó y regeneró la sesión. Recargar permite que
                 // el panel consulte /api/me con la cookie recién establecida.
-                window.location.replace(window.location.pathname);
+                window.location.replace(@json(route('main')));
             } catch (exception) {
                 if (error) error.textContent = exception.message || 'Ocurrió un error al iniciar sesión.';
                 if (submit) {
