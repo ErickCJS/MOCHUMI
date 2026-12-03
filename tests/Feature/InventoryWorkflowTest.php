@@ -61,6 +61,50 @@ class InventoryWorkflowTest extends TestCase
         $this->getJson('/api/activity')->assertOk()->assertJsonPath('events.0.entity', 'bien');
     }
 
+    public function test_asset_cannot_be_assigned_twice_without_a_return(): void
+    {
+        $asset = Asset::create([
+            'code' => 'TEST-DOUBLE-ASSIGN',
+            'name' => 'Bien de prueba',
+            'situation' => 'U',
+            'state' => 'Bueno',
+            'active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->postJson('/api/assets/movements', [
+                'asset_id' => $asset->id,
+                'movement_type' => 'Asignación',
+                'recipient' => 'Otro responsable',
+                'office' => $this->office->name,
+            ])
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('movimientos_bienes', 0);
+    }
+
+    public function test_asset_cannot_be_returned_when_it_is_not_assigned(): void
+    {
+        $asset = Asset::create([
+            'code' => 'TEST-RETURN-UNASSIGNED',
+            'name' => 'Bien en almacén',
+            'situation' => 'D',
+            'state' => 'Bueno',
+            'active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->postJson('/api/assets/movements', [
+                'asset_id' => $asset->id,
+                'movement_type' => 'Devolución',
+                'received_by' => 'Administrador de pruebas',
+                'return_state' => 'Bueno',
+            ])
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('movimientos_bienes', 0);
+    }
+
     public function test_user_can_request_and_administrator_can_close_a_return(): void
     {
         $asset = Asset::create([
