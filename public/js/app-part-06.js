@@ -69,6 +69,8 @@ function initMochumiTables(root=document){
    if(isInventory){
     options.serverSide=true;
     options.processing=true;
+    options.search={search:inventoryFilters.q||''};
+    options.searchDelay=350;
     options.ajax=(request,callback)=>{
      const params=new URLSearchParams();
      params.set('draw',request.draw);
@@ -106,7 +108,6 @@ function initMochumiTables(root=document){
    const instance=jq(table).DataTable(options);
    if(isInventory){
     window.inventoryDataTable=instance;
-    window.refreshMochumiInventory?.();
     instance.on('draw',()=>{
      const info=instance.page.info(),count=document.getElementById('inventoryCount');
      if(count)count.textContent=info.recordsDisplay+' '+(info.recordsDisplay===1?'bien':'bienes');
