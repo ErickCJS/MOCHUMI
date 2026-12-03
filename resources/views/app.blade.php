@@ -38,7 +38,10 @@
                 </div>
                 <div class="mb-3">
                     <label for="login-password" class="form-label">Contraseña</label>
-                    <input id="login-password" name="password" type="password" class="form-control" required autocomplete="current-password" placeholder="Ingrese su contraseña">
+                    <div class="input-group">
+                        <input id="login-password" name="password" type="password" class="form-control" required autocomplete="current-password" placeholder="Ingrese su contraseña">
+                        <button id="toggleLoginPassword" class="btn btn-outline-secondary" type="button" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+                    </div>
                 </div>
                 <button class="btn btn-primary w-100" type="submit">
                     <i class="bi bi-box-arrow-in-right me-2"></i>INGRESAR AL SISTEMA
@@ -96,4 +99,20 @@
     if (muniNav) muniNav.id = 'adminNav';
 </script>
 <script src="{{ route('mochumi.app.js') }}"></script>
+<script>
+    (() => {
+        const password = document.getElementById('login-password');
+        const toggle = document.getElementById('toggleLoginPassword');
+        if (!password || !toggle) return;
+
+        toggle.addEventListener('click', () => {
+            const show = password.type === 'password';
+            password.type = show ? 'text' : 'password';
+            toggle.textContent = show ? 'Ocultar' : 'Mostrar';
+            toggle.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+            password.focus();
+        });
+    })();
+</script>
 @stop
