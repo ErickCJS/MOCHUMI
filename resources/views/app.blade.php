@@ -117,7 +117,7 @@
 @stop
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=2.1.0">
+<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=3.0.0">
 @stop
 
 @section('js')
