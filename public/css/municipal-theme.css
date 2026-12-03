@@ -1041,3 +1041,130 @@ body,.app-wrapper,.app-main,.app-content,.content-wrapper{font-family:Inter,-app
 :root[data-bs-theme="dark"] .login-description,:root[data-bs-theme="dark"] .login-footer{color:#a8b8c5}
 :root[data-bs-theme="dark"] .login-footer{border-color:#304454}
 :root[data-bs-theme="dark"] .login-brand-band{background:#20394a}
+
+
+/* Navegación agrupada y colores semánticos Bootstrap 5 */
+.app-sidebar .nav-sidebar .nav-item.has-treeview>.nav-link{
+  justify-content:flex-start;
+  font-weight:700;
+}
+.app-sidebar .nav-sidebar .nav-item.has-treeview>.nav-link .right{
+  margin-left:auto;
+  transition:transform .18s ease;
+}
+.app-sidebar .nav-sidebar .nav-item.has-treeview.menu-open>.nav-link .right{
+  transform:rotate(-90deg);
+}
+.app-sidebar .nav-sidebar .nav-treeview{
+  display:block;
+  margin:.15rem 0 .45rem .55rem;
+  padding:.2rem 0 .2rem .55rem!important;
+  border-left:1px solid #e3eaf0;
+}
+.app-sidebar .nav-sidebar .nav-treeview .nav-link{
+  min-height:38px;
+  padding:.52rem .7rem!important;
+  font-size:.75rem;
+}
+.app-sidebar .nav-sidebar .nav-item.has-treeview>.nav-link.active{
+  color:#244d70!important;
+  background:#eaf1f7!important;
+}
+#page .btn{
+  font-weight:650;
+  letter-spacing:.005em;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+#page .btn:focus-visible,.mochumi-dialog .btn:focus-visible{
+  outline:0;
+  box-shadow:0 0 0 .2rem rgba(49,95,134,.22)!important;
+}
+#page .btn-primary,.mochumi-dialog .btn-primary{
+  --bs-btn-bg:#315f86;
+  --bs-btn-border-color:#315f86;
+  --bs-btn-hover-bg:#254d70;
+  --bs-btn-hover-border-color:#254d70;
+  --bs-btn-active-bg:#1d405e;
+  --bs-btn-active-border-color:#1d405e;
+  --bs-btn-disabled-bg:#7893aa;
+  --bs-btn-disabled-border-color:#7893aa;
+  color:#fff;
+}
+#page .btn-success,.mochumi-dialog .btn-success{
+  --bs-btn-bg:#21845a;
+  --bs-btn-border-color:#21845a;
+  --bs-btn-hover-bg:#176b47;
+  --bs-btn-hover-border-color:#176b47;
+}
+#page .btn-info,.mochumi-dialog .btn-info{
+  --bs-btn-bg:#287f9a;
+  --bs-btn-border-color:#287f9a;
+  --bs-btn-color:#fff;
+  --bs-btn-hover-bg:#216a81;
+  --bs-btn-hover-border-color:#216a81;
+  --bs-btn-hover-color:#fff;
+}
+#page .btn-outline-secondary,.mochumi-dialog .btn-outline-secondary{
+  --bs-btn-color:#526779;
+  --bs-btn-border-color:#cbd6df;
+  --bs-btn-hover-bg:#eaf0f5;
+  --bs-btn-hover-border-color:#aebdca;
+  --bs-btn-hover-color:#29465d;
+}
+#page .btn-light,.mochumi-dialog .btn-light{
+  --bs-btn-bg:#edf3f7;
+  --bs-btn-border-color:#dce6ee;
+  --bs-btn-color:#365e7f;
+  --bs-btn-hover-bg:#dfeaf2;
+  --bs-btn-hover-border-color:#c8d9e6;
+  --bs-btn-hover-color:#244d70;
+}
+#page .btn-danger,.mochumi-dialog .btn-danger{
+  --bs-btn-bg:#c44747;
+  --bs-btn-border-color:#c44747;
+  --bs-btn-hover-bg:#a93636;
+  --bs-btn-hover-border-color:#a93636;
+}
+#page .rowbtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-color:#d5dfe7;
+  background:#fff;
+  color:#526779;
+}
+#page .rowbtn:hover{
+  border-color:#9eb5c7;
+  background:#edf3f7;
+  color:#244d70;
+}
+:root[data-bs-theme="dark"] .app-sidebar .nav-sidebar .nav-treeview{border-left-color:#344b5d}
+:root[data-bs-theme="dark"] .app-sidebar .nav-sidebar .nav-link.active,
+:root[data-bs-theme="dark"] .app-sidebar .nav-sidebar .nav-item.has-treeview>.nav-link.active{
+  background:#20394a!important;
+  border-color:#35576c!important;
+  color:#d6e9f5!important;
+}
+:root[data-bs-theme="dark"] #page .btn-outline-secondary,
+:root[data-bs-theme="dark"] .mochumi-dialog .btn-outline-secondary{
+  --bs-btn-color:#c5d2dc;
+  --bs-btn-border-color:#496174;
+  --bs-btn-hover-bg:#294253;
+  --bs-btn-hover-border-color:#66869e;
+  --bs-btn-hover-color:#fff;
+}
+:root[data-bs-theme="dark"] #page .btn-light,
+:root[data-bs-theme="dark"] .mochumi-dialog .btn-light{
+  --bs-btn-bg:#263d4e;
+  --bs-btn-border-color:#3c566a;
+  --bs-btn-color:#d9e8f2;
+  --bs-btn-hover-bg:#304d62;
+  --bs-btn-hover-border-color:#52738b;
+  --bs-btn-hover-color:#fff;
+}
+:root[data-bs-theme="dark"] #page .rowbtn{
+  background:#203342;
+  border-color:#3b5365;
+  color:#c5d2dc;
+}
+:root[data-bs-theme="dark"] #page .rowbtn:hover{background:#29465b;color:#fff}
