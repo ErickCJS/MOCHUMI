@@ -64,6 +64,10 @@ function updateAdminNavigation(){
   const item=link.closest('.nav-item')||link;
   item.hidden=!isAdmin;
  });
+ document.querySelectorAll('.app-sidebar .nav-sidebar .has-treeview').forEach(group=>{
+  const visibleChild=[...group.querySelectorAll('.nav-treeview [data-page]')].some(link=>!link.closest('.nav-item')?.hidden);
+  group.hidden=!visibleChild;
+ }); 
  document.querySelectorAll('.app-sidebar .nav-header').forEach(header=>{
   let item=header.nextElementSibling,hasVisible=false;
   while(item&&!item.classList.contains('nav-header')){
@@ -123,6 +127,12 @@ function setPage(name){
    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   }
  });
+ document.querySelectorAll('.app-sidebar .nav-sidebar .has-treeview').forEach(group=>{
+  const active=!!group.querySelector('.nav-treeview [data-page="'+name+'"]');
+  group.classList.toggle('menu-open',active);
+  const trigger=group.querySelector(':scope > .nav-link');
+  if(trigger)trigger.classList.toggle('active',active);
+ });
  setText('crumb',titles[name]||'Panel de control');
  try {
   render();
@@ -130,7 +140,7 @@ function setPage(name){
   console.error('Error al renderizar la sección:', exception);
   const pageElement=$('page');
   if(pageElement){
-   pageElement.innerHTML='<section class="panel reportbox"><h2>No se pudo mostrar esta sección</h2><p>Recargue la página o vuelva al panel de control.</p><button class="btn primary" onclick="setPage(\'dashboard\')">Volver al panel</button></section>';
+   pageElement.innerHTML='<section class="panel reportbox"><h2>No se pudo mostrar esta sección</h2><p>Recargue la página o vuelva al panel de control.</p><button class="btn btn-primary" onclick="setPage(\'dashboard\')">Volver al panel</button></section>';
   }
  }
 }
