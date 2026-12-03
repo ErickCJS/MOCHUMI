@@ -89,7 +89,7 @@
 @stop
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=2.0.0">
+<link rel="stylesheet" href="{{ asset('css/municipal-theme.css') }}?v=2.1.0">
 @stop
 
 @section('js')
@@ -101,6 +101,29 @@
     if (muniNav) muniNav.id = 'adminNav';
 </script>
 <script src="{{ route('mochumi.app.js') }}"></script>
+<script>
+    (() => {
+        // Mantener el idioma visible de toda la interfaz en español.
+        document.documentElement.lang = 'es';
+
+        const traducirPanel = (root) => {
+            if (!root) return;
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                node.nodeValue = node.nodeValue.replace(/\\bDashboard\\b/g, 'Panel de control');
+            }
+        };
+
+        const panel = document.getElementById('app');
+        traducirPanel(panel);
+
+        if (panel && 'MutationObserver' in window) {
+            new MutationObserver(() => traducirPanel(panel))
+                .observe(panel, { childList: true, subtree: true, characterData: true });
+        }
+    })();
+</script>
 <script>
     (() => {
         // Nunca mantener credenciales en la URL ni en el historial del navegador.
