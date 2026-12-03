@@ -77,12 +77,12 @@ return [
     |
     */
 
-    'logo' => '<b>Admin</b>LTE',
-    'logo_img' => 'vendor/adminlte/dist/assets/img/AdminLTELogo.png',
-    'logo_img_class' => 'brand-image opacity-75 shadow',
+    'logo' => '<b>MOCHUMÍ</b>',
+    'logo_img' => 'images/escudo_mochumi_referencia.jpg',
+    'logo_img_class' => 'brand-image',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs opacity-75',
-    'logo_img_alt' => 'Admin Logo',
+    'logo_img_alt' => 'Escudo de la Municipalidad Distrital de Mochumí',
 
     /*
     |--------------------------------------------------------------------------
@@ -768,116 +768,101 @@ return [
     */
 
     'menu' => [
-        // Navbar items:
+        // INICIO
         [
-            'type' => 'navbar-search',
-            'text' => 'search',
-            'topnav_right' => true,
+            'header' => 'INICIO',
         ],
         [
-            'type' => 'darkmode-widget',
-            'topnav_right' => true,
-        ],
-        [
-            'type' => 'fullscreen-widget',
-            'topnav_right' => true,
+            'text' => 'Panel de control',
+            'url' => '#',
+            'icon' => 'bi bi-speedometer2',
+            'id' => 'nav-dashboard',
+            'data' => ['page' => 'dashboard'],
         ],
 
-        // Sidebar items:
+        // GESTIÓN PATRIMONIAL
         [
-            'type' => 'sidebar-menu-search',
-            'text' => 'search',
+            'header' => 'GESTIÓN PATRIMONIAL',
         ],
         [
-            'text' => 'blog',
-            'url' => 'admin/blog',
-            'can' => 'manage-blog',
-        ],
-        [
-            'text' => 'pages',
-            'url' => 'admin/pages',
-            'icon' => 'bi bi-file-earmark',
-            'label' => 4,
-            'label_color' => 'success',
-        ],
-        ['header' => 'account_settings'],
-        [
-            'text' => 'profile',
-            'url' => 'admin/settings',
-            'icon' => 'bi bi-person',
-        ],
-        [
-            'text' => 'change_password',
-            'url' => 'admin/settings',
-            'icon' => 'bi bi-lock',
-        ],
-        [
-            'text' => 'multilevel',
-            'icon' => 'bi bi-share',
-            'submenu' => [
-                [
-                    'text' => 'level_one',
-                    'url' => '#',
-                ],
-                [
-                    'text' => 'level_one',
-                    'url' => '#',
-                    'submenu' => [
-                        [
-                            'text' => 'level_two',
-                            'url' => '#',
-                        ],
-                        [
-                            'text' => 'level_two',
-                            'url' => '#',
-                            'submenu' => [
-                                [
-                                    'text' => 'level_three',
-                                    'url' => '#',
-                                ],
-                                [
-                                    'text' => 'level_three',
-                                    'url' => '#',
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-                [
-                    'text' => 'level_one',
-                    'url' => '#',
-                ],
-            ],
-        ],
-        ['header' => 'labels'],
-        [
-            'text' => 'important',
-            'icon_color' => 'danger',
+            'text' => 'Inventario de bienes',
             'url' => '#',
+            'icon' => 'bi bi-box-seam',
+            'id' => 'nav-inventory',
+            'data' => ['page' => 'inventory'],
         ],
         [
-            'text' => 'warning',
-            'icon_color' => 'warning',
+            'text' => 'Asignaciones y movimientos',
             'url' => '#',
+            'icon' => 'bi bi-arrow-left-right',
+            'id' => 'nav-assignment',
+            'data' => ['page' => 'assignment', 'admin' => 'true'],
         ],
         [
-            'text' => 'information',
-            'icon_color' => 'info',
+            'text' => 'Devoluciones',
             'url' => '#',
+            'icon' => 'bi bi-box-arrow-in-down',
+            'id' => 'nav-returns',
+            'data' => ['page' => 'returns'],
+        ],
+        [
+            'text' => 'Importar fichas patrimoniales',
+            'url' => '#',
+            'icon' => 'bi bi-file-earmark-spreadsheet',
+            'id' => 'nav-import',
+            'data' => ['page' => 'import', 'admin' => 'true'],
+        ],
+
+        // ORGANIZACIÓN MUNICIPAL
+        [
+            'header' => 'ORGANIZACIÓN MUNICIPAL',
+        ],
+        [
+            'text' => 'Oficinas y unidades orgánicas',
+            'url' => '#',
+            'icon' => 'bi bi-diagram-3',
+            'id' => 'nav-offices',
+            'data' => ['page' => 'offices', 'admin' => 'true'],
+        ],
+        [
+            'text' => 'Usuarios y perfiles',
+            'url' => '#',
+            'icon' => 'bi bi-people',
+            'id' => 'usersNav',
+            'data' => ['page' => 'users', 'admin' => 'true'],
+        ],
+
+        // CONSULTAS Y CONTROL
+        [
+            'header' => 'CONSULTAS Y CONTROL',
+        ],
+        [
+            'text' => 'Reportes patrimoniales',
+            'url' => '#',
+            'icon' => 'bi bi-file-earmark-bar-graph',
+            'id' => 'nav-report',
+            'data' => ['page' => 'report'],
+        ],
+        [
+            'text' => 'Auditoría e historial',
+            'url' => '#',
+            'icon' => 'bi bi-clock-history',
+            'id' => 'nav-activity',
+            'data' => ['page' => 'activity', 'admin' => 'true'],
+        ],
+
+        // CUENTA
+        [
+            'header' => 'CUENTA',
+        ],
+        [
+            'text' => 'Mi cuenta y seguridad',
+            'url' => '#',
+            'icon' => 'bi bi-person-gear',
+            'id' => 'nav-security',
+            'data' => ['page' => 'security'],
         ],
     ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Menu Filters
-    |--------------------------------------------------------------------------
-    |
-    | Here we can modify the menu filters of the admin panel.
-    |
-    | For detailed instructions you can look the menu filters section here:
-    | https://jeroennoten.github.io/Laravel-AdminLTE/sections/configuration/menu.html
-    |
-    */
 
     'filters' => [
         JeroenNoten\LaravelAdminLte\Menu\Filters\GateFilter::class,
