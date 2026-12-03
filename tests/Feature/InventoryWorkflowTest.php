@@ -173,6 +173,29 @@ class InventoryWorkflowTest extends TestCase
         $this->assertTrue(Hash::check('nueva-password-de-prueba', $this->admin->fresh()->password_hash));
     }
 
+
+    public function test_user_password_hash_is_never_written_to_activity_log(): void
+    {
+        $this->actingAs($this->admin)
+            ->postJson('/api/users', [
+                'full_name' => 'Usuario de auditoría',
+                'username' => 'usuario-auditoria',
+                'email' => 'auditoria@example.test',
+                'role' => 'usuario',
+                'password' => 'clave-segura-prueba',
+            ])
+            ->assertOk();
+
+        $event = DB::table('registro_actividades')
+            ->where('entity', 'usuario')
+            ->latest('id')
+            ->first();
+
+        $this->assertNotNull($event);
+        $this->assertStringNotContainsString('password_hash', (string) $event->after_data);
+        $this->assertStringNotContainsString('clave-segura-prueba', (string) $event->after_data);
+    }
+
     public function test_administrator_can_preview_and_confirm_an_excel_inventory_import(): void
     {
         $book = new Spreadsheet();
