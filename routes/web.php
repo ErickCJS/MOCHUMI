@@ -11,8 +11,16 @@ use App\Http\Controllers\Api\OfficeController;
 use App\Http\Controllers\Api\ReturnRequestController;
 use App\Http\Controllers\Api\UserManagementController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
-Route::view('/', 'app')->name('home');
+Route::get('/', function (Request $request) {
+    return $request->user()
+        ? redirect()->route('main')
+        : response()->view('app');
+})->name('home');
+
+// Panel principal: todas las funcionalidades quedan protegidas por sesión.
+Route::view('/main', 'app')->middleware('auth')->name('main');
 Route::get('/assets/mochumi-app.js', AppScriptController::class)->name('mochumi.app.js');
 
 Route::prefix('api')->middleware('throttle:120,1')->group(function (): void {
