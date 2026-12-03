@@ -66,7 +66,43 @@ function initMochumiTables(root=document){
      paginate:{first:'Primero',last:'Último',next:'Siguiente',previous:'Anterior'}
     }
    };
-   if(isInventory)options.layout={topStart:'pageLength',topEnd:null,bottomStart:'info',bottomEnd:'paging'};
+   if(isInventory){
+    options.serverSide=true;
+    options.processing=true;
+    options.ajax=(request,callback)=>{
+     const params=new URLSearchParams();
+     params.set('draw',request.draw);
+     params.set('start',request.start);
+     params.set('length',request.length);
+     params.set('search[value]',request.search?.value||'');
+     const order=request.order?.[0];
+     if(order){params.set('order[0][column]',order.column);params.set('order[0][dir]',order.dir)}
+     params.set('office',inventoryFilters.office||'');
+     params.set('brand',inventoryFilters.brand||'');
+     params.set('state',inventoryFilters.state||'');
+     params.set('situation',inventoryFilters.situation||'');
+     api('assets-table',null,params.toString())
+      .then(callback)
+      .catch(error=>{
+       console.error('No se pudo cargar el inventario paginado:',error);
+       toast('No se pudo cargar la tabla: '+error.message);
+       callback({draw:request.draw,recordsTotal:0,recordsFiltered:0,data:[]});
+      });
+    };
+    options.columns=[
+     {data:null,orderable:false,searchable:false,render:(value,type,row,meta)=>meta.row+meta.settings._iDisplayStart+1},
+     {data:'code',render:(value,type,row)=>esc(value)+'<small>Interno: '+esc(row.internal_code||'—')+'</small>'},
+     {data:'name',render:(value,type,row)=>'<b>'+esc(value)+'</b><small>'+esc([row.brand,row.model].filter(Boolean).join(' · '))+'</small>'},
+     {data:'office',render:(value,type,row)=>esc(value||'—')+'<small>'+esc(row.responsible||'')+'</small>'},
+     {data:'state',render:value=>badge(value)},
+     {data:'situation',render:value=>badge(sitLabel(value))},
+     {data:'location',render:value=>esc(value||'—')},
+     {data:null,orderable:false,searchable:false,render:(value,type,row)=>admin()
+      ?'<button class="rowbtn" title="Editar" onclick="openAsset('+row.id+')">✎</button><button class="rowbtn" title="Asignar / devolver" onclick="openMovement('+row.id+')">↔</button><button class="rowbtn" title="Historial" onclick="showHistory('+row.id+')">◷</button><button class="rowbtn" title="Eliminar" onclick="deleteAsset('+row.id+')">⌫</button>'
+      :'<button class="rowbtn" title="Solicitar devolución" onclick="requestReturn('+row.id+')">↩</button><button class="rowbtn" title="Historial" onclick="showHistory('+row.id+')">◷</button>'}
+    ];
+    options.layout={topStart:'pageLength',topEnd:null,bottomStart:'info',bottomEnd:'paging'};
+   }
    const instance=jq(table).DataTable(options);
    if(isInventory){
     window.inventoryDataTable=instance;
